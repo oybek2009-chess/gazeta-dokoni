@@ -491,6 +491,7 @@ function barcode(paper) {
 }
 
 // ---- 1-sahifa (muqova) ----
+const dayOfYear = (d = new Date()) => Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
 function frontPage(paper, f, total, weather, rates) {
   const t = f.lead.text;
   const first = t ? ((t.match(/^.{30,220}?[.!?](\s|$)/) || [t])[0]) : "";
@@ -500,7 +501,12 @@ function frontPage(paper, f, total, weather, rates) {
   return `
     <div class="pg front">
       <div class="crease" aria-hidden="true"></div>
-      <div class="top-line"><span>Mustaqil tezkor gazeta</span><span>Har kuni chiqadi</span><span>I jild · № ${issueNo(paper)}</span></div>
+      <div class="top-line"><span>Mustaqil tezkor gazeta</span><span class="edition">★ ★ ★ Shahar nashri</span><span>I jild · № ${issueNo(paper)}</span></div>
+      ${f.teasers?.length ? `<div class="skyboxes" style="grid-template-columns:repeat(${f.teasers.length},1fr)">${f.teasers.map(t => `
+        <div class="skybox" data-goto="${t.p - 1}">
+          ${t.it.img ? `<img src="${esc(t.it.img)}" alt="" loading="eager">` : `<span class="sky-ic">${icon(SECTION_ICONS[t.sec] || "newspaper")}</span>`}
+          <div><small>${esc(t.sec)} · ${t.p}-sahifa ►</small><b>${esc(trim(t.it.title, 58))}</b></div>
+        </div>`).join("")}</div>` : ""}
       <header class="masthead">
         <div class="ear">
           ${w ? `<div class="ear-title">Toshkentda havo</div>
@@ -526,13 +532,14 @@ function frontPage(paper, f, total, weather, rates) {
         <span>Toshkent, ${fmtDate(new Date())}</span>
         <span>Narxi ${money(paper.price)} so'm</span>
       </div>
+      ${f.breaking ? `<div class="breaking" data-i="${reg(f.breaking)}"><span class="br-k">${icon("lightning")} So'nggi daqiqa</span><span class="br-t">${timeStr(f.breaking.date)} · ${esc(trim(f.breaking.title, 110))}</span></div>` : ""}
 
       <div class="over-line">${esc(f.lead.source)} xabar qilishicha · soat ${timeStr(f.lead.date)}</div>
       <h2 class="banner ${bannerSize(f.lead.title)}" data-i="${reg(f.lead)}">${esc(f.lead.title)}</h2>
       ${deck ? `<p class="deck">${esc(deck)}</p>` : ""}
 
       <div class="front-grid">
-        <div class="front-photo">${photo(f.lead, "big")}</div>
+        <div class="front-photo">${photo(f.lead, "big")}<div class="seal" aria-hidden="true"><span>Tezkor</span><b>№${issueNo(paper)}</b><span>son</span></div></div>
         <div class="front-side">
           ${leadRest.text.length > 40 ? `
             <article class="story lead-story" data-i="${reg(f.lead)}">
@@ -541,6 +548,7 @@ function frontPage(paper, f, total, weather, rates) {
               <span class="jump">Batafsil ►</span>
             </article>` : ""}
           ${f.side ? story(f.side, { cls: "stack", n: 320 }) : ""}
+          ${f.quick?.length ? `<div class="quick"><div class="quick-k">Qisqa qatorda</div>${f.quick.map(it => `<p class="quick-row" data-i="${reg(it)}"><b>${timeStr(it.date)}</b> ${esc(trim(it.title, 90))} <i>${esc(it.source)}</i></p>`).join("")}</div>` : ""}
         </div>
       </div>
 
@@ -549,6 +557,10 @@ function frontPage(paper, f, total, weather, rates) {
         <div class="index-box">
           <div class="index-title">Ichkarida</div>
           ${f.index.map(([name, n]) => `<div class="index-row" data-goto="${n - 1}"><span>${esc(name)}</span><i></i><span>${n}</span></div>`).join("")}
+          <div class="almanac">
+            <div>${icon("calendar-blank")} Yilning <b>${dayOfYear()}</b>-kuni</div>
+            ${d ? `<div>${icon("sun-horizon")} ${d.sunrise[0].slice(11)} · ${icon("moon-stars")} ${d.sunset[0].slice(11)}</div>` : ""}
+          </div>
           ${barcode(paper)}
         </div>
       </div>
@@ -726,6 +738,8 @@ function buildPages(paper, items, compact, weather, rates) {
   const front = { lead: take(i => i.img) || take() };
   front.side = compact ? null : take();
   front.row = compact ? [] : [take(), take()].filter(Boolean);
+  front.quick = Array.from({ length: compact ? 0 : 4 }, () => take()).filter(Boolean);   // "Qisqa qatorda"
+  front.breaking = items.find(i => i !== front.lead) || null;                           // "So'nggi daqiqa"
   const briefs = [];
   const backBriefCount = compact ? 5 : 8;
 
@@ -749,6 +763,7 @@ function buildPages(paper, items, compact, weather, rates) {
     ["Ma'lumotnoma", total]
   ].slice(0, compact ? 6 : 8);
 
+  front.teasers = innerLists.slice(0, compact ? 2 : 3).map((l, i) => ({ it: l[0], p: i + 2, sec: SECTIONS[i % SECTIONS.length] }));
   const pages = [frontPage(paper, front, total, weather, rates)];
   innerLists.forEach((l, i) => pages.push(innerPage(paper, l, i + 2, compact)));
   if (needAds) pages.push(adsPage(paper, pages.length + 1));
