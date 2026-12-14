@@ -286,7 +286,11 @@ function renderKiosk() {
   const tilts = [-2, 1.5, -1, 2, -1.5, 1, -2.2, 1.6];
   app.innerHTML = `
     <div class="kiosk-wrap">
+      <div class="fascia" aria-hidden="true">
+        <span class="bolt"></span><span>Gazetalar</span><i class="ph-fill ph-star-four"></i><span>Jurnallar</span><i class="ph-fill ph-star-four"></i><span>Tezkor xabarlar</span><span class="bolt"></span>
+      </div>
       <div class="awning" aria-hidden="true"></div>
+      <div class="awning-fringe" aria-hidden="true"></div>
       <div class="kiosk-board">
         <span class="open-sign">Ochiq</span>
         <span class="clock">${icon("clock")} <span id="clock">--:--</span></span>
@@ -298,6 +302,14 @@ function renderKiosk() {
         <div class="ticker-track"><div class="ticker-move" id="ticker">Yangiliklar yetib kelmoqda…</div></div>
       </div>
       <div class="counter">
+        <div class="counter-deco left" aria-hidden="true">
+          <span class="deco-register"><i class="ph-fill ph-cash-register"></i></span>
+          <span class="deco-coins"><i class="ph-fill ph-coins"></i></span>
+        </div>
+        <div class="counter-deco right" aria-hidden="true">
+          <span class="deco-radio"><i class="ph-fill ph-radio"></i><span class="notes"><i class="ph-fill ph-music-note"></i><i class="ph-fill ph-music-notes"></i></span></span>
+          <span class="deco-cup"><span class="steam"><b></b><b></b><b></b></span><i class="ph-fill ph-coffee"></i></span>
+        </div>
         <div class="counter-stats">
           <span>${icon("newspaper-clipping")} <b>${PAPERS.length}</b> gazeta</span>
           <span>${icon("broadcast")} <b>${Object.keys(F).length}</b> manba</span>
@@ -333,6 +345,18 @@ function renderKiosk() {
               </a>`; }).join("")}
           </div>
         </section>`).join("")}
+      <div class="shop-floor" aria-hidden="true">
+        <div class="bundle b1"><span class="twine"></span><span class="tag">Kechagi son</span></div>
+        <div class="bundle b2"><span class="twine"></span></div>
+        <div class="floor-sign">
+          <b>Ish vaqti</b>
+          <span>Har kuni 06:00 — 23:00</span>
+          <span>Yangi son har 5 daqiqada</span>
+        </div>
+        <div class="shop-cat"><i class="ph-fill ph-cat"></i><span class="zzz">z<small>z</small><small>z</small></span></div>
+        <div class="bundle b3"><span class="twine"></span><span class="tag">Arxiv</span></div>
+      </div>
+      <div class="pavement" aria-hidden="true"></div>
     </div>`;
 
   // Soat

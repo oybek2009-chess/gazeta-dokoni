@@ -1387,3 +1387,203 @@ body.reading .storefront, body.reading .site-footer, body.reading .contact-fab {
 .pg .banner, .pg .np-name { text-shadow: 0 0 .06cqw rgba(22, 21, 19, .55); }
 /* Suratlarda gazeta qog'oziga singgan siyoh */
 .pg .photo img { filter: grayscale(1) contrast(1.15) brightness(1.02); }
+
+/* =========================================================
+   DO'KON — qo'shimcha detallar
+   ========================================================= */
+/* G'isht devor (faqat do'konda) */
+body:not(.reading) {
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 18%, rgba(255, 240, 210, .10), transparent 70%),
+    radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0, 0, 0, .55) 100%) fixed,
+    var(--grain),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='56'%3E%3Crect width='160' height='56' fill='%23141311'/%3E%3Cg%3E%3Crect x='0' y='0' width='76' height='24' fill='%232f2a25'/%3E%3Crect x='80' y='0' width='76' height='24' fill='%232a2621'/%3E%3Crect x='0' y='28' width='36' height='24' fill='%2329251f'/%3E%3Crect x='40' y='28' width='76' height='24' fill='%23322c26'/%3E%3Crect x='120' y='28' width='40' height='24' fill='%232c2722'/%3E%3C/g%3E%3Cg fill='%23fff' opacity='.035'%3E%3Crect x='0' y='0' width='76' height='2'/%3E%3Crect x='80' y='0' width='76' height='2'/%3E%3Crect x='0' y='28' width='36' height='2'/%3E%3Crect x='40' y='28' width='76' height='2'/%3E%3Crect x='120' y='28' width='40' height='2'/%3E%3C/g%3E%3Cg fill='%23000' opacity='.25'%3E%3Crect x='0' y='22' width='76' height='2'/%3E%3Crect x='80' y='22' width='76' height='2'/%3E%3Crect x='0' y='50' width='36' height='2'/%3E%3Crect x='40' y='50' width='76' height='2'/%3E%3Crect x='120' y='50' width='40' height='2'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 160px 56px,
+    #2b2825;
+}
+body:not(.reading) .storefront { background: radial-gradient(ellipse 60% 120% at 50% 0%, rgba(255, 244, 214, .16), transparent 70%); }
+
+/* Kiosk ramkasi: ikki chetda yog'och ustunlar */
+.kiosk-wrap { position: relative; padding-left: 34px; padding-right: 34px; }
+.kiosk-wrap::before, .kiosk-wrap::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 22px; z-index: 2; pointer-events: none;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 180px, rgba(0, 0, 0, .55) 180px 182px, rgba(255, 255, 255, .06) 182px 183px),
+    linear-gradient(90deg, #1a1714, #4a4038 25%, #5a4e44 45%, #3a322b 70%, #15130f);
+  box-shadow: 0 0 14px rgba(0, 0, 0, .6);
+}
+.kiosk-wrap::before { left: 0; }
+.kiosk-wrap::after { right: 0; }
+
+/* Soyabon ustidagi bo'yalgan peshlavha taxtasi */
+.fascia {
+  position: relative; z-index: 3;
+  display: flex; align-items: center; justify-content: center; gap: clamp(8px, 2vw, 22px);
+  margin: 0 -34px; padding: 7px 18px;
+  background: linear-gradient(#1d1b19, #0e0d0c);
+  border-top: 2px solid #3a3631; border-bottom: 2px solid #000;
+  color: var(--paper);
+  font: 400 clamp(13px, 2.2vw, 20px) var(--banner); letter-spacing: .28em; text-transform: uppercase;
+  text-shadow: 0 0 8px rgba(255, 240, 210, .35);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, .6);
+}
+.fascia i { font-size: .6em; opacity: .8; }
+.fascia .bolt { width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #d9d2c0, #5a554c 60%, #222); }
+.fascia .bolt:first-child { margin-right: auto; }
+.fascia .bolt:last-child { margin-left: auto; }
+
+/* Soyabon: burmalar soyasi va hoshiya */
+.awning {
+  margin: 0 -34px;
+  background:
+    linear-gradient(rgba(0, 0, 0, .28), transparent 30%, transparent 70%, rgba(0, 0, 0, .18)),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, .18) 0 3px, transparent 3px 41px, rgba(255, 255, 255, .12) 41px 44px),
+    repeating-linear-gradient(90deg, var(--paper) 0 44px, #1b1a18 44px 88px);
+}
+.awning-fringe {
+  height: 8px; margin: -6px 10% 0; position: relative; z-index: 1;
+  background: repeating-linear-gradient(90deg, rgba(239, 235, 224, .5) 0 2px, transparent 2px 6px);
+  -webkit-mask: linear-gradient(#000, transparent); mask: linear-gradient(#000, transparent);
+  opacity: .5;
+}
+
+/* Javon yorlig'i — vintli emal taxtacha */
+.shelf-label span {
+  position: relative; padding: 5px 26px;
+  background: var(--paper) var(--grain);
+}
+.shelf-label span::before, .shelf-label span::after {
+  content: ""; position: absolute; top: 50%; translate: 0 -50%;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff, #8b857a 55%, #2a2722);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.3);
+}
+.shelf-label span::before { left: 8px; }
+.shelf-label span::after { right: 8px; }
+
+/* Javon taxtasi: yog'och tola, old qirra va jez qavslar */
+.paper-card::after {
+  height: 14px;
+  background:
+    radial-gradient(circle at 10px 7px, #c9b98e 0 2px, #6b5d3d 2.5px, transparent 3.5px),
+    radial-gradient(circle at calc(100% - 10px) 7px, #c9b98e 0 2px, #6b5d3d 2.5px, transparent 3.5px),
+    linear-gradient(rgba(255, 255, 255, .14), transparent 3px, transparent 10px, rgba(0, 0, 0, .45)),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, .12) 0 1px, transparent 1px 13px, rgba(255, 255, 255, .05) 13px 14px, transparent 14px 31px),
+    linear-gradient(90deg, #4c443b, #5d5348 40%, #463f37 75%, #554b40);
+}
+/* Kartochkadagi "Bugungi son" shtampi */
+.paper-card.fresh .card-mast::after {
+  content: "Yangi!"; position: absolute; left: 6px; top: 34%;
+  font: 400 13px var(--banner); letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ink); border: 2px solid var(--ink); padding: 1px 6px;
+  transform: rotate(-14deg); opacity: .8; animation: stamp .5s ease; z-index: 5; background: rgba(239,235,224,.6);
+}
+/* Gazeta nomi kartochkaga to'liq sig'sin */
+.card-name.gothic { font-size: min(10cqi, calc(100cqi / var(--n, 12))); }
+.card-name.roman  { font-size: min(7.4cqi, calc(68cqi / var(--n, 12))); letter-spacing: -.01em; }
+.card-mast { overflow: hidden; }
+
+/* Peshtaxta bezaklari: kassa, tangalar, radio, qahva */
+.counter { position: relative; }
+.counter-deco {
+  position: absolute; bottom: -6px; display: flex; align-items: flex-end; gap: 4px;
+  color: var(--paper); pointer-events: none; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .7));
+}
+.counter-deco.left { left: -96px; }
+.counter-deco.right { right: -92px; }
+.counter-deco i { display: block; line-height: 1; }
+.deco-register i { font-size: 66px; }
+.deco-coins i { font-size: 26px; opacity: .85; }
+.deco-radio { position: relative; }
+.deco-radio > i { font-size: 46px; }
+.deco-radio .notes { position: absolute; left: 6px; top: -26px; display: flex; gap: 6px; }
+.deco-radio .notes i { font-size: 15px; opacity: 0; animation: note 3.2s ease-in-out infinite; }
+.deco-radio .notes i:last-child { animation-delay: 1.6s; }
+@keyframes note { 0% { opacity: 0; transform: translateY(10px) rotate(-10deg); } 30% { opacity: .9; } 100% { opacity: 0; transform: translateY(-14px) rotate(12deg); } }
+.deco-cup { position: relative; }
+.deco-cup > i { font-size: 38px; }
+.steam { position: absolute; left: 9px; top: -22px; display: flex; gap: 4px; }
+.steam b { width: 3px; height: 18px; border-radius: 3px; background: linear-gradient(transparent, rgba(239, 235, 224, .55)); animation: steam 2.6s ease-in-out infinite; opacity: 0; }
+.steam b:nth-child(2) { animation-delay: .8s; }
+.steam b:nth-child(3) { animation-delay: 1.6s; }
+@keyframes steam { 0% { opacity: 0; transform: translateY(8px) scaleY(.6); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-12px) translateX(3px) scaleY(1.2); } }
+
+/* Pol: gazeta taxlamlari, ish vaqti taxtachasi, uxlayotgan mushuk */
+.shop-floor {
+  display: flex; align-items: flex-end; justify-content: center; gap: clamp(10px, 3vw, 34px);
+  margin-top: 30px; padding: 0 10px; min-height: 120px; position: relative; z-index: 1;
+}
+.bundle {
+  position: relative; width: 120px; height: 74px;
+  background:
+    repeating-linear-gradient(180deg, #e9e4d6 0 3px, #b9b2a1 3px 4px),
+    #d8d1bf;
+  border-radius: 2px;
+  box-shadow: 0 10px 14px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(0,0,0,.25);
+}
+.bundle::before {   /* tepadagi gazeta */
+  content: ""; position: absolute; left: 6px; right: 4px; top: -8px; height: 14px;
+  background: linear-gradient(90deg, #efebe0, #ddd6c4); transform: rotate(-2deg);
+  box-shadow: 0 2px 2px rgba(0,0,0,.25);
+}
+.bundle .twine { position: absolute; inset: -8px 0 0; pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 2px), #8a7f6a calc(50% - 2px) calc(50% + 2px), transparent calc(50% + 2px)),
+    linear-gradient(transparent calc(55% - 2px), #8a7f6a calc(55% - 2px) calc(55% + 2px), transparent calc(55% + 2px)); }
+.bundle .tag {
+  position: absolute; right: -10px; top: 18px; transform: rotate(8deg);
+  background: var(--paper); border: 1px solid var(--ink); padding: 1px 6px;
+  font: 500 10px var(--cond); letter-spacing: .08em; text-transform: uppercase; color: var(--ink);
+}
+.bundle.b2 { width: 96px; height: 52px; transform: rotate(-3deg); }
+.bundle.b3 { height: 92px; transform: rotate(1.5deg); }
+.floor-sign {
+  display: grid; justify-items: center; gap: 2px; padding: 10px 16px 12px; margin-bottom: 14px;
+  background: #121110 var(--grain); color: var(--paper);
+  border: 3px solid #4a4038; outline: 1px solid rgba(239,235,224,.25); outline-offset: -7px;
+  font: italic 14px var(--italic); transform: rotate(-1.5deg);
+  box-shadow: 0 10px 18px rgba(0, 0, 0, .6);
+}
+.floor-sign b { font: 400 18px var(--banner); letter-spacing: .14em; text-transform: uppercase; font-style: normal; }
+.shop-cat { position: relative; color: #d8d1bf; filter: drop-shadow(0 6px 6px rgba(0,0,0,.6)); }
+.shop-cat i { font-size: 58px; display: block; animation: breathe 3.5s ease-in-out infinite; transform-origin: bottom center; }
+@keyframes breathe { 50% { transform: scaleY(1.04); } }
+.shop-cat .zzz { position: absolute; right: -16px; top: -10px; color: var(--paper); font: italic 700 14px var(--italic); animation: zzz 3s ease-in-out infinite; }
+.shop-cat .zzz small { font-size: .8em; margin-left: 2px; vertical-align: 6px; }
+@keyframes zzz { 0%, 100% { opacity: .2; transform: translateY(4px); } 50% { opacity: .9; transform: translateY(-4px); } }
+
+/* Yo'lak toshlari */
+.pavement {
+  height: 46px; margin: 0 -34px; position: relative; z-index: 1;
+  background:
+    linear-gradient(rgba(0, 0, 0, .5), transparent 40%),
+    linear-gradient(90deg, #121110 0 2px, transparent 2px) 0 0 / 64px 23px,
+    linear-gradient(90deg, #121110 0 2px, transparent 2px) 32px 23px / 64px 23px,
+    repeating-linear-gradient(180deg, transparent 0 21px, #121110 21px 23px),
+    var(--grain),
+    #3a3733;
+  border-top: 5px solid #4d4943;
+  box-shadow: inset 0 3px 0 rgba(255,255,255,.08);
+}
+.kiosk-wrap { padding-bottom: 0; }
+
+@media (max-width: 1100px) {
+  .counter-deco { display: none; }
+}
+@media (max-width: 620px) {
+  .kiosk-wrap { padding-left: 14px; padding-right: 14px; }
+  .kiosk-wrap::before, .kiosk-wrap::after { width: 9px; }
+  .fascia, .awning, .pavement { margin-left: -14px; margin-right: -14px; }
+  .fascia { letter-spacing: .14em; gap: 6px; padding: 6px 10px; }
+  .shop-floor { flex-wrap: wrap; gap: 14px 18px; }
+  .bundle { width: 86px; height: 54px; }
+  .bundle.b2 { display: none; }
+  .floor-sign { order: -1; flex-basis: 100%; margin: 0 20px 4px; }
+}
+@media (max-width: 620px) {
+  .awning {
+    background:
+      linear-gradient(rgba(0, 0, 0, .28), transparent 30%, transparent 70%, rgba(0, 0, 0, .18)),
+      repeating-linear-gradient(90deg, rgba(0, 0, 0, .18) 0 2px, transparent 2px 30px, rgba(255, 255, 255, .12) 30px 32px),
+      repeating-linear-gradient(90deg, var(--paper) 0 32px, #1b1a18 32px 64px);
+  }
+}
