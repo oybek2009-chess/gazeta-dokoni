@@ -1,56 +1,124 @@
-// Gazeta Do'koni — har bir gazeta bir nechta ochiq RSS manbasidan hozirgi yangiliklarni yig'adi.
+// =============================================================
+// Gazeta Do'koni — kitobdek varaqlanadigan oq-qora gazetalar.
+// Yangiliklar ochiq RSS lentalaridan, ob-havo open-meteo'dan,
+// valyuta kurslari O'zbekiston Markaziy bankidan olinadi.
+// =============================================================
 
-// Manbalar (nomi, shahar — "dateline" uchun, RSS manzili)
+// ---------- Manbalar ----------
 const F = {
-  kunuz:    { name: "kun.uz",        city: "Toshkent",   url: "https://kun.uz/news/rss" },
-  daryo:    { name: "daryo.uz",      city: "Toshkent",   url: "https://daryo.uz/feed/" },
-  uza:      { name: "UzA",           city: "Toshkent",   url: "https://uza.uz/uz/rss" },
-  gazeta:   { name: "gazeta.uz",     city: "Toshkent",   url: "https://www.gazeta.uz/uz/rss/" },
-  bbcuz:    { name: "BBC O'zbek",    city: "London",     url: "https://feeds.bbci.co.uk/uzbek/rss.xml" },
-  podrobno: { name: "podrobno.uz",   city: "Ташкент",    url: "https://podrobno.uz/rss/" },
-  gazetaru: { name: "gazeta.uz",     city: "Ташкент",    url: "https://www.gazeta.uz/ru/rss/" },
-  kunru:    { name: "kun.uz",        city: "Ташкент",    url: "https://kun.uz/ru/news/rss" },
-  bbcworld: { name: "BBC",           city: "London",     url: "https://feeds.bbci.co.uk/news/world/rss.xml" },
-  aljaz:    { name: "Al Jazeera",    city: "Doha",       url: "https://www.aljazeera.com/xml/rss/all.xml" },
-  guardian: { name: "The Guardian",  city: "London",     url: "https://www.theguardian.com/world/rss" },
-  nyt:      { name: "NYT",           city: "New York",   url: "https://rss.nytimes.com/services/xml/rss/nyt/World.xml" },
-  npr:      { name: "NPR",           city: "Washington", url: "https://feeds.npr.org/1001/rss.xml" },
-  dw:       { name: "DW",            city: "Bonn",       url: "https://rss.dw.com/rdf/rss-en-world" },
-  bbctech:  { name: "BBC",           city: "London",     url: "https://feeds.bbci.co.uk/news/technology/rss.xml" },
-  verge:    { name: "The Verge",     city: "New York",   url: "https://www.theverge.com/rss/index.xml" },
-  ars:      { name: "Ars Technica",  city: "New York",   url: "https://feeds.arstechnica.com/arstechnica/index" },
-  bbcsport: { name: "BBC Sport",     city: "London",     url: "https://feeds.bbci.co.uk/sport/rss.xml" },
-  espn:     { name: "ESPN",          city: "Bristol",    url: "https://www.espn.com/espn/rss/news" },
-  bbcsci:   { name: "BBC",           city: "London",     url: "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml" },
-  nasa:     { name: "NASA",          city: "Washington", url: "https://www.nasa.gov/news-release/feed/" },
-  sciday:   { name: "ScienceDaily",  city: "Rockville",  url: "https://www.sciencedaily.com/rss/all.xml" }
+  kunuz:     { name: "kun.uz",          city: "Toshkent",   url: "https://kun.uz/news/rss" },
+  daryo:     { name: "daryo.uz",        city: "Toshkent",   url: "https://daryo.uz/feed/" },
+  uza:       { name: "UzA",             city: "Toshkent",   url: "https://uza.uz/uz/rss" },
+  gazeta:    { name: "gazeta.uz",       city: "Toshkent",   url: "https://www.gazeta.uz/uz/rss/" },
+  gazetaoz:  { name: "gazeta.uz",       city: "Тошкент",    url: "https://www.gazeta.uz/oz/rss/" },
+  gazetaen:  { name: "gazeta.uz",       city: "Tashkent",   url: "https://www.gazeta.uz/en/rss/" },
+  bbcuz:     { name: "BBC O'zbek",      city: "London",     url: "https://feeds.bbci.co.uk/uzbek/rss.xml" },
+  spot:      { name: "spot.uz",         city: "Toshkent",   url: "https://www.spot.uz/rss/" },
+  xabar:     { name: "xabar.uz",        city: "Toshkent",   url: "https://www.xabar.uz/rss" },
+  sputnikuz: { name: "Sputnik",         city: "Toshkent",   url: "https://uz.sputniknews.ru/export/rss2/archive/index.xml" },
+  uzdaily:   { name: "UzDaily",         city: "Tashkent",   url: "https://uzdaily.uz/rss" },
+  podrobno:  { name: "podrobno.uz",     city: "Ташкент",    url: "https://podrobno.uz/rss/" },
+  gazetaru:  { name: "gazeta.uz",       city: "Ташкент",    url: "https://www.gazeta.uz/ru/rss/" },
+  kunru:     { name: "kun.uz",          city: "Ташкент",    url: "https://kun.uz/ru/news/rss" },
+  nuz:       { name: "nuz.uz",          city: "Ташкент",    url: "https://nuz.uz/feed" },
+  meduza:    { name: "Meduza",          city: "Рига",       url: "https://meduza.io/rss/all" },
+  bbcru:     { name: "BBC Русская",     city: "Лондон",     url: "https://feeds.bbci.co.uk/russian/rss.xml" },
+  bbcworld:  { name: "BBC",             city: "London",     url: "https://feeds.bbci.co.uk/news/world/rss.xml" },
+  aljaz:     { name: "Al Jazeera",      city: "Doha",       url: "https://www.aljazeera.com/xml/rss/all.xml" },
+  guardian:  { name: "The Guardian",    city: "London",     url: "https://www.theguardian.com/world/rss" },
+  nyt:       { name: "NYT",             city: "New York",   url: "https://rss.nytimes.com/services/xml/rss/nyt/World.xml" },
+  npr:       { name: "NPR",             city: "Washington", url: "https://feeds.npr.org/1001/rss.xml" },
+  dw:        { name: "DW",              city: "Bonn",       url: "https://rss.dw.com/rdf/rss-en-world" },
+  cnn:       { name: "CNN",             city: "Atlanta",    url: "http://rss.cnn.com/rss/edition_world.rss" },
+  sky:       { name: "Sky News",        city: "London",     url: "https://feeds.skynews.com/feeds/rss/world.xml" },
+  abc:       { name: "ABC News",        city: "New York",   url: "https://abcnews.go.com/abcnews/internationalheadlines" },
+  france24:  { name: "France 24",       city: "Paris",      url: "https://www.france24.com/en/rss" },
+  euronews:  { name: "Euronews",        city: "Lyon",       url: "https://www.euronews.com/rss" },
+  toi:       { name: "Times of India",  city: "Mumbai",     url: "https://timesofindia.indiatimes.com/rssfeedstopstories.cms" },
+  bbcbiz:    { name: "BBC",             city: "London",     url: "https://feeds.bbci.co.uk/news/business/rss.xml" },
+  cnbc:      { name: "CNBC",            city: "New York",   url: "https://www.cnbc.com/id/100003114/device/rss/rss.html" },
+  mw:        { name: "MarketWatch",     city: "New York",   url: "https://feeds.content.dowjones.io/public/rss/mw_topstories" },
+  bbctech:   { name: "BBC",             city: "London",     url: "https://feeds.bbci.co.uk/news/technology/rss.xml" },
+  verge:     { name: "The Verge",       city: "New York",   url: "https://www.theverge.com/rss/index.xml" },
+  ars:       { name: "Ars Technica",    city: "New York",   url: "https://feeds.arstechnica.com/arstechnica/index" },
+  tc:        { name: "TechCrunch",      city: "San Francisco", url: "https://techcrunch.com/feed/" },
+  wired:     { name: "Wired",           city: "San Francisco", url: "https://www.wired.com/feed/rss" },
+  engadget:  { name: "Engadget",        city: "New York",   url: "https://www.engadget.com/rss.xml" },
+  bbcsci:    { name: "BBC",             city: "London",     url: "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml" },
+  nasa:      { name: "NASA",            city: "Washington", url: "https://www.nasa.gov/news-release/feed/" },
+  sciday:    { name: "ScienceDaily",    city: "Rockville",  url: "https://www.sciencedaily.com/rss/all.xml" },
+  space:     { name: "Space.com",       city: "New York",   url: "https://www.space.com/feeds/all" },
+  newsci:    { name: "New Scientist",   city: "London",     url: "https://www.newscientist.com/feed/home/" },
+  nature:    { name: "Nature",          city: "London",     url: "https://www.nature.com/nature.rss" },
+  bbcsport:  { name: "BBC Sport",       city: "London",     url: "https://feeds.bbci.co.uk/sport/rss.xml" },
+  espn:      { name: "ESPN",            city: "Bristol",    url: "https://www.espn.com/espn/rss/news" },
+  sportsuz:  { name: "sports.uz",       city: "Toshkent",   url: "https://sports.uz/rss" },
+  skyfoot:   { name: "Sky Sports",      city: "London",     url: "https://www.skysports.com/rss/12040" },
+  gfoot:     { name: "The Guardian",    city: "London",     url: "https://www.theguardian.com/football/rss" },
+  bbcent:    { name: "BBC",             city: "London",     url: "https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml" },
+  variety:   { name: "Variety",         city: "Los Angeles", url: "https://variety.com/feed/" },
+  gcult:     { name: "The Guardian",    city: "London",     url: "https://www.theguardian.com/culture/rss" },
+  bbchealth: { name: "BBC",             city: "London",     url: "https://feeds.bbci.co.uk/news/health/rss.xml" },
+  who:       { name: "JSST (WHO)",      city: "Geneva",     url: "https://www.who.int/rss-feeds/news-english.xml" },
+  ign:       { name: "IGN",             city: "San Francisco", url: "https://feeds.feedburner.com/ign/all" },
+  polygon:   { name: "Polygon",         city: "New York",   url: "https://www.polygon.com/rss/index.xml" },
+  motor1:    { name: "Motor1",          city: "Miami",      url: "https://www.motor1.com/rss/news/all/" },
+  gtravel:   { name: "The Guardian",    city: "London",     url: "https://www.theguardian.com/travel/rss" },
+  gfood:     { name: "The Guardian",    city: "London",     url: "https://www.theguardian.com/food/rss" },
+  gfashion:  { name: "The Guardian",    city: "London",     url: "https://www.theguardian.com/fashion/rss" }
 };
 
-// Gazetalar. font: "gothic" — gotik nom, "roman" — qalin klassik nom
-const PAPERS = [
-  { id: "toshkent-tongi", name: "Toshkent Tongi",     font: "gothic", tag: "O'zbekiston yangiliklari",   price: "500 so'm",   feeds: ["kunuz", "daryo", "uza"] },
-  { id: "kundalik-xabar", name: "Kundalik Xabarnoma", font: "roman",  tag: "Har kuni — rost so'z",        price: "700 so'm",   feeds: ["gazeta", "bbcuz", "daryo"] },
-  { id: "vestnik",        name: "Toshkent Vestnik",   font: "gothic", tag: "Новости на русском языке",    price: "600 so'm",   feeds: ["podrobno", "gazetaru", "kunru"] },
-  { id: "jahon-sahifasi", name: "Jahon Sahifasi",     font: "roman",  tag: "Dunyo bir varaqda",           price: "900 so'm",   feeds: ["bbcworld", "aljaz", "guardian"] },
-  { id: "xalqaro-kuryer", name: "Xalqaro Kuryer",     font: "gothic", tag: "World news in English",       price: "1 000 so'm", feeds: ["nyt", "npr", "dw"] },
-  { id: "texno-varaq",    name: "Texno Varaq",        font: "roman",  tag: "Texnika va internet",         price: "800 so'm",   feeds: ["bbctech", "verge", "ars"] },
-  { id: "sport",          name: "Sport Varag'i",      font: "roman",  tag: "Maydondan tezkor xabarlar",   price: "400 so'm",   feeds: ["bbcsport", "espn"] },
-  { id: "fan-olami",      name: "Fan Olami",          font: "gothic", tag: "Fan, koinot va tabiat",       price: "800 so'm",   feeds: ["bbcsci", "nasa", "sciday"] }
+// ---------- Gazetalar (javonlar bo'yicha) ----------
+const SHELVES = [
+  { title: "O'zbekiston", papers: [
+    { id: "toshkent-tongi", name: "Toshkent Tongi",     font: "gothic", tag: "O'zbekiston yangiliklari",      price: 500,  feeds: ["kunuz", "daryo", "uza"] },
+    { id: "kundalik-xabar", name: "Kundalik Xabarnoma", font: "roman",  tag: "Har kuni — rost so'z",           price: 700,  feeds: ["gazeta", "bbcuz", "spot"] },
+    { id: "ovoz",           name: "Ovoz",               font: "gothic", tag: "Xalq ovozi — haq ovozi",         price: 400,  feeds: ["xabar", "gazetaoz", "sputnikuz"] },
+    { id: "uzbek-herald",   name: "Uzbek Herald",       font: "roman",  tag: "Uzbekistan news in English",     price: 1200, feeds: ["uzdaily", "gazetaen"] },
+    { id: "vestnik",        name: "Toshkent Vestnik",   font: "gothic", tag: "Новости на русском языке",       price: 600,  feeds: ["podrobno", "gazetaru", "kunru"] },
+    { id: "kechki-pochta",  name: "Kechki Pochta",      font: "roman",  tag: "Вечерние новости",               price: 600,  feeds: ["nuz", "bbcru", "meduza"] }
+  ]},
+  { title: "Dunyo", papers: [
+    { id: "jahon-sahifasi", name: "Jahon Sahifasi",     font: "roman",  tag: "Dunyo bir varaqda",              price: 900,  feeds: ["bbcworld", "aljaz", "guardian"] },
+    { id: "xalqaro-kuryer", name: "Xalqaro Kuryer",     font: "gothic", tag: "World news in English",          price: 1000, feeds: ["nyt", "npr", "dw"] },
+    { id: "dunyo-telegrafi",name: "Dunyo Telegrafi",    font: "roman",  tag: "Telegraf tezligida",             price: 900,  feeds: ["cnn", "sky", "abc"] },
+    { id: "yevrosiyo",      name: "Yevrosiyo Sharhi",   font: "gothic", tag: "Yevropadan Osiyogacha",          price: 900,  feeds: ["france24", "euronews", "toi"] },
+    { id: "iqtisod",        name: "Iqtisod Kuryeri",    font: "roman",  tag: "Bozor, pul va biznes",           price: 1100, feeds: ["bbcbiz", "cnbc", "mw"] }
+  ]},
+  { title: "Fan va texnika", papers: [
+    { id: "texno-varaq",    name: "Texno Varaq",        font: "roman",  tag: "Texnika va internet",            price: 800,  feeds: ["bbctech", "verge", "ars"] },
+    { id: "raqamli-asr",    name: "Raqamli Asr",        font: "gothic", tag: "Gadjetlar va startaplar",        price: 800,  feeds: ["tc", "wired", "engadget"] },
+    { id: "fan-olami",      name: "Fan Olami",          font: "gothic", tag: "Fan, koinot va tabiat",          price: 800,  feeds: ["bbcsci", "nasa", "sciday"] },
+    { id: "koinot",         name: "Koinot Xabarnomasi", font: "roman",  tag: "Yulduzlar orasidan",             price: 700,  feeds: ["space", "newsci", "nature"] }
+  ]},
+  { title: "Sport", papers: [
+    { id: "sport",          name: "Sport Varag'i",      font: "roman",  tag: "Maydondan tezkor xabarlar",      price: 400,  feeds: ["sportsuz", "bbcsport", "espn"] },
+    { id: "futbol",         name: "Futbol Tongi",       font: "gothic", tag: "To'p dumaloq — xabar tezkor",    price: 400,  feeds: ["skyfoot", "gfoot"] }
+  ]},
+  { title: "Hayot va madaniyat", papers: [
+    { id: "sanat",          name: "San'at Sahifasi",    font: "gothic", tag: "Kino, musiqa, kitob",            price: 600,  feeds: ["bbcent", "variety", "gcult"] },
+    { id: "salomatlik",     name: "Salomatlik",         font: "roman",  tag: "Sog' tanda — sog'lom aql",       price: 500,  feeds: ["bbchealth", "who"] },
+    { id: "oyin-olami",     name: "O'yin Olami",        font: "roman",  tag: "Video o'yinlar dunyosi",         price: 500,  feeds: ["ign", "polygon"] },
+    { id: "avto",           name: "Avto Gazeta",        font: "gothic", tag: "Yo'llar va mashinalar",          price: 600,  feeds: ["motor1"] },
+    { id: "hayot-tarzi",    name: "Hayot Tarzi",        font: "gothic", tag: "Sayohat, taom va moda",          price: 700,  feeds: ["gtravel", "gfood", "gfashion"] }
+  ]}
 ];
-const SECTIONS = ["Bosh sahifa", "Voqealar", "Turli xabarlar", "Mintaqa", "So'nggi sahifa"];
+const PAPERS = SHELVES.flatMap(s => s.papers);
 
 const app = document.getElementById("app");
 
+// ---------- Yordamchilar ----------
 const MONTHS = ["yanvar","fevral","mart","aprel","may","iyun","iyul","avgust","sentyabr","oktyabr","noyabr","dekabr"];
 const DAYS = ["Yakshanba","Dushanba","Seshanba","Chorshanba","Payshanba","Juma","Shanba"];
-function fmtDate(d) {
-  return `${DAYS[d.getDay()]}, ${d.getDate()}-${MONTHS[d.getMonth()]}, ${d.getFullYear()}-yil`;
-}
-document.getElementById("today").textContent = fmtDate(new Date());
+const fmtDate = d => `${DAYS[d.getDay()]}, ${d.getDate()}-${MONTHS[d.getMonth()]}, ${d.getFullYear()}-yil`;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pad = n => String(n).padStart(2, "0");
+const timeStr = t => { const d = new Date(t); return !t || isNaN(d) ? "" : `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const trim = (t, n) => t && t.length > n ? t.slice(0, n).replace(/\s+\S*$/, "") + "…" : (t || "");
+const money = n => Math.round(n).toLocaleString("ru-RU").replace(/,/g, " ");
+const issueNo = p => 100 + PAPERS.indexOf(p) * 37;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-function esc(s) {
-  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-}
 function stripHtml(html) {
   const d = document.createElement("div");
   d.innerHTML = html || "";
@@ -63,25 +131,35 @@ function firstImg(html) {
 function safeUrl(u) {
   try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ""; } catch { return ""; }
 }
-function timeStr(d) {
-  if (!d || isNaN(d)) return "";
-  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-}
-function trim(t, n) { return t && t.length > n ? t.slice(0, n).replace(/\s+\S*$/, "") + "…" : (t || ""); }
-function issueNo(paper) { return 100 + PAPERS.indexOf(paper) * 37; }
 
-// ---------- Yangiliklarni yuklash ----------
+document.getElementById("today").textContent = fmtDate(new Date());
+
+// ---------- Tarmoq: navbat (bir vaqtda ko'p so'rov yubormaslik uchun) ----------
+let active = 0;
+const waiting = [];
+async function limited(fn) {
+  while (active >= 3) await new Promise(r => waiting.push(r));
+  active++;
+  try { return await fn(); }
+  finally { active--; waiting.shift()?.(); }
+}
+
 async function viaRss2json(url) {
-  const r = await fetch("https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(url));
-  const j = await r.json();
-  if (j.status !== "ok" || !j.items?.length) throw new Error("rss2json");
-  return j.items.map(it => ({
-    title: it.title,
-    link: it.link,
-    date: it.pubDate ? new Date(it.pubDate.replace(" ", "T") + "Z").getTime() : 0,
-    text: stripHtml(it.description || it.content),
-    img: it.thumbnail || it.enclosure?.link || firstImg(it.content) || firstImg(it.description)
-  }));
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const j = await (await fetch("https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(url))).json();
+    if (j.status === "ok" && j.items?.length) {
+      return j.items.map(it => ({
+        title: it.title,
+        link: it.link,
+        date: it.pubDate ? new Date(it.pubDate.replace(" ", "T") + "Z").getTime() : 0,
+        text: stripHtml(it.description || it.content),
+        img: it.thumbnail || it.enclosure?.link || firstImg(it.content) || firstImg(it.description)
+      }));
+    }
+    if (!/too many/i.test(j.message || "")) break;
+    await sleep(2500 * (attempt + 1)); // xizmat "sekinroq" desa — kutib qayta urinamiz
+  }
+  throw new Error("rss2json");
 }
 async function viaAllOrigins(url) {
   const r = await fetch("https://api.allorigins.win/raw?url=" + encodeURIComponent(url));
@@ -93,8 +171,7 @@ async function viaAllOrigins(url) {
     const desc = get("description");
     const media = it.getElementsByTagNameNS("*", "thumbnail")[0] || it.getElementsByTagNameNS("*", "content")[0];
     return {
-      title: get("title"),
-      link: get("link"),
+      title: get("title"), link: get("link"),
       date: get("pubDate") ? new Date(get("pubDate")).getTime() : 0,
       text: stripHtml(desc),
       img: media?.getAttribute("url") || it.querySelector("enclosure")?.getAttribute("url") || firstImg(desc)
@@ -102,22 +179,31 @@ async function viaAllOrigins(url) {
   });
 }
 
-// Bir manba — 10 daqiqa keshlanadi (sahifa yangilanganda ham)
+// Yangilanish oraliqlari
+const CACHE_MS = 3 * 60 * 1000;          // manba 3 daqiqa keshlanadi
+const READER_REFRESH_MS = 3 * 60 * 1000; // o'qilayotgan gazeta har 3 daqiqada tekshiriladi
+const KIOSK_REFRESH_MS = 5 * 60 * 1000;  // kioskdagi muqovalar har 5 daqiqada
+let refreshTimer;
+
 const feedPromises = {};
+function forgetFeed(key) {
+  delete feedPromises[key];
+  try { sessionStorage.removeItem("feed2:" + key); } catch {}
+}
 function loadFeed(key) {
   if (feedPromises[key]) return feedPromises[key];
   const f = F[key];
-  const storeKey = "feed:" + key;
+  const storeKey = "feed2:" + key;
   feedPromises[key] = (async () => {
     try {
       const saved = JSON.parse(sessionStorage.getItem(storeKey) || "null");
-      if (saved && Date.now() - saved.t < 10 * 60 * 1000) return saved.items;
+      if (saved && Date.now() - saved.t < CACHE_MS) return saved.items;
     } catch {}
-    let items;
-    try { items = await viaRss2json(f.url); }
-    catch { items = await viaAllOrigins(f.url); }
-    items = items.filter(i => i.title).map(i => ({
-      title: i.title.trim(),
+    const raw = await limited(async () => {
+      try { return await viaRss2json(f.url); } catch { return await viaAllOrigins(f.url); }
+    });
+    const items = raw.filter(i => i.title).map(i => ({
+      title: stripHtml(i.title),
       text: i.text && i.text !== i.title ? i.text : "",
       date: i.date || 0,
       link: safeUrl(i.link),
@@ -132,9 +218,9 @@ function loadFeed(key) {
   return feedPromises[key];
 }
 
-// Gazeta uchun barcha manbalarni birlashtiramiz: eng yangisi birinchi
-async function loadNews(paper) {
-  const res = await Promise.allSettled(paper.feeds.map(loadFeed));
+async function loadNews(paper, onlyFirst = false) {
+  const keys = onlyFirst ? paper.feeds.slice(0, 1) : paper.feeds;
+  const res = await Promise.allSettled(keys.map(loadFeed));
   const seen = new Set();
   const all = res.flatMap(r => r.status === "fulfilled" ? r.value : [])
     .filter(i => { const k = i.title.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; })
@@ -143,254 +229,674 @@ async function loadNews(paper) {
   return all;
 }
 
-// ---------- Kiosk ----------
-function renderKiosk() {
-  const tilts = [-2, 1.5, -1, 2, -1.5, 1, -2.2, 1.6];
-  app.innerHTML = `
-    <div class="ticker" aria-label="Tezkor sarlavhalar">
-      <span class="ticker-label">Tezkor!</span>
-      <div class="ticker-track"><div class="ticker-move" id="ticker">Yangiliklar yetib kelmoqda…</div></div>
-    </div>
-    <p class="shelf-intro">Javondan gazetani tanlang — ichida bugungi eng so'nggi xabarlar</p>
-    <section class="kiosk">
-      ${PAPERS.map((p, i) => `
-        <a class="paper-card" href="#/${p.id}" style="--tilt:${tilts[i % tilts.length]}deg" aria-label="${esc(p.name)} gazetasini ochish">
-          <div class="card-mast">
-            <span class="extra-box">Extra</span>
-            <span class="card-name ${p.font}">${esc(p.name)}</span>
-            <span class="extra-box">Extra</span>
-          </div>
-          <div class="card-meta"><span>№ ${issueNo(p)}</span><span>${esc(p.tag)}</span><span>${esc(p.price)}</span></div>
-          <h3 class="card-head" data-head="${p.id}">Yuklanmoqda…</h3>
-          <figure class="photo card-photo" data-fig="${p.id}" hidden><img data-img="${p.id}" alt=""></figure>
-          <p class="card-text" data-text="${p.id}"></p>
-        </a>`).join("")}
-    </section>`;
+// ---------- Ob-havo va valyuta (haqiqiy ma'lumot) ----------
+const WMO = c =>
+  c === 0 ? "Ochiq osmon" : c <= 2 ? "Qisman bulutli" : c === 3 ? "Bulutli" : c <= 48 ? "Tuman" :
+  c <= 57 ? "Mayda yomg'ir" : c <= 67 ? "Yomg'ir" : c <= 77 ? "Qor" : c <= 82 ? "Jala" : c <= 86 ? "Qor yog'adi" : "Momaqaldiroq";
+// Ikonkalar — Phosphor Icons (internetdan, CDN orqali)
+const icon = (name, cls = "") => `<i class="ph-bold ph-${name} ${cls}" aria-hidden="true"></i>`;
+const WICON = c => icon(
+  c === 0 ? "sun" : c <= 2 ? "cloud-sun" : c === 3 ? "cloud" : c <= 48 ? "cloud-fog" :
+  c <= 67 || (c >= 80 && c <= 82) ? "cloud-rain" : c <= 86 ? "snowflake" : "cloud-lightning", "wx");
+const deg = t => (t > 0 ? "+" : t < 0 ? "−" : "") + Math.abs(Math.round(t)) + "°";
 
-  const headlines = [];
-  PAPERS.forEach(async p => {
-    const head = app.querySelector(`[data-head="${p.id}"]`);
-    try {
-      const items = await loadNews(p);
-      if (!head?.isConnected) return;
-      const top = items.find(i => i.img) || items[0];
-      head.textContent = trim(top.title, 70);
-      if (top.img) {
-        app.querySelector(`[data-img="${p.id}"]`).src = top.img;
-        app.querySelector(`[data-fig="${p.id}"]`).hidden = false;
-      }
-      app.querySelector(`[data-text="${p.id}"]`).textContent =
-        items.filter(i => i !== top).slice(0, 4).map(i => i.title + ". " + i.text).join(" ");
-      headlines.push(`<b>${esc(p.name)}:</b> ${esc(top.title)}`);
-      const t = document.getElementById("ticker");
-      if (t) t.innerHTML = headlines.join(" &nbsp;★&nbsp; ") + " &nbsp;★&nbsp; ";
-    } catch {
-      if (head?.isConnected) head.textContent = "Bugungi son hali yetib kelmadi";
-    }
-  });
+let weatherP, ratesP;
+function loadWeather() {
+  return weatherP ??= fetch("https://api.open-meteo.com/v1/forecast?latitude=41.31&longitude=69.28&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset&timezone=Asia%2FTashkent&forecast_days=3")
+    .then(r => r.json()).catch(() => null);
+}
+function loadRates() {
+  return ratesP ??= fetch("https://cbu.uz/uz/arkhiv-kursov-valyut/json/")
+    .then(r => r.json())
+    .then(list => Object.fromEntries(list.map(c => [c.Ccy, c])))
+    .catch(() => null);
 }
 
-// ---------- Gazeta bloklari ----------
-const dateline = it => `<span class="dateline">${esc(it.city.toUpperCase())} (${esc(it.source)}) —</span> `;
-const byline = it => `<div class="byline">${esc(it.source)} · soat ${timeStr(new Date(it.date))}</div>`;
-const jump = (it, text = "Davomi manbada") =>
-  it.link ? `<a class="jump" href="${esc(it.link)}" target="_blank" rel="noopener">${esc(text)} ►</a>` : "";
-const body = (it, n, cls = "") => it.text ? `<p class="body-text ${cls}">${dateline(it)}${esc(trim(it.text, n))}</p>` : "";
+// ---------- Varaq ovozi (WebAudio bilan yasalgan shitirlash) ----------
+let audioCtx, soundOn = localStorage.getItem("sound") !== "off";
+function rustle(duration = 0.9) {
+  if (!soundOn) return;
+  try {
+    audioCtx ??= new (window.AudioContext || window.webkitAudioContext)();
+    const len = Math.floor(audioCtx.sampleRate * duration);
+    const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      const t = i / len;
+      const env = Math.sin(Math.PI * Math.min(1, t * 1.2)) ** 2 * (0.6 + 0.4 * Math.random());
+      data[i] = (Math.random() * 2 - 1) * env * (Math.random() < 0.02 ? 1 : 0.35);
+    }
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf;
+    const bp = audioCtx.createBiquadFilter();
+    bp.type = "bandpass"; bp.frequency.value = 2600; bp.Q.value = 0.6;
+    const g = audioCtx.createGain(); g.gain.value = 0.22;
+    src.connect(bp).connect(g).connect(audioCtx.destination);
+    src.start();
+  } catch {}
+}
 
-function photo(it, cls = "") {
+// =============================================================
+// KIOSK
+// =============================================================
+let clockTimer;
+function renderKiosk() {
+  destroyBook();
+  document.body.classList.remove("reading");
+  const tilts = [-2, 1.5, -1, 2, -1.5, 1, -2.2, 1.6];
+  app.innerHTML = `
+    <div class="kiosk-wrap">
+      <div class="awning" aria-hidden="true"></div>
+      <div class="kiosk-board">
+        <span class="open-sign">Ochiq</span>
+        <span class="clock">${icon("clock")} <span id="clock">--:--</span></span>
+        <span class="board-weather" id="board-weather">Toshkent</span>
+        <span class="board-rate" id="board-rate">USD …</span>
+      </div>
+      <div class="ticker" aria-label="Tezkor sarlavhalar">
+        <span class="ticker-label">Tezkor!</span>
+        <div class="ticker-track"><div class="ticker-move" id="ticker">Yangiliklar yetib kelmoqda…</div></div>
+      </div>
+      <p class="shelf-intro">Javondan gazetani oling — u qo'lingizda kitobdek ochiladi</p>
+      ${SHELVES.map(shelf => `
+        <section class="shelf">
+          <h2 class="shelf-label"><span>${esc(shelf.title)}</span></h2>
+          <div class="kiosk">
+            ${shelf.papers.map(p => {
+              const i = PAPERS.indexOf(p);
+              return `
+              <a class="paper-card" href="#/${p.id}" data-id="${p.id}" style="--tilt:${tilts[i % tilts.length]}deg" aria-label="${esc(p.name)} gazetasini ochish">
+                <span class="string" aria-hidden="true"></span>
+                <div class="card-price">${money(p.price)}<small>so'm</small></div>
+                <div class="card-mast">
+                  <span class="extra-box">Extra</span>
+                  <span class="card-name ${p.font}" style="--n:${p.name.length}">${esc(p.name)}</span>
+                  <span class="extra-box">Extra</span>
+                </div>
+                <div class="card-meta"><span>№ ${issueNo(p)}</span><span>${esc(p.tag)}</span><span>${p.feeds.length} manba</span></div>
+                <h3 class="card-head" data-head>…</h3>
+                <figure class="photo card-photo" data-fig hidden><img data-img alt=""></figure>
+                <p class="card-text" data-text></p>
+              </a>`; }).join("")}
+          </div>
+        </section>`).join("")}
+    </div>`;
+
+  // Soat
+  const tick = () => { const c = document.getElementById("clock"); if (c) { const d = new Date(); c.textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}`; } };
+  tick(); clearInterval(clockTimer); clockTimer = setInterval(tick, 10000);
+
+  loadWeather().then(w => {
+    const el = document.getElementById("board-weather");
+    if (el && w?.current) el.innerHTML = `Toshkent ${WICON(w.current.weather_code)} ${deg(w.current.temperature_2m)}`;
+  });
+  loadRates().then(r => {
+    const el = document.getElementById("board-rate");
+    if (el && r?.USD) el.innerHTML = `${icon("currency-dollar")}1 = ${money(+r.USD.Rate)} so'm`;
+  });
+
+  // Yangi xabarlar chiqishi bilan muqovalar yangilanadi
+  clearInterval(refreshTimer);
+  refreshTimer = setInterval(refreshKiosk, KIOSK_REFRESH_MS);
+
+  // Muqovalar ko'rinishga kelganda yuklanadi
+  const headlines = [];
+  const io = new IntersectionObserver(entries => entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    io.unobserve(e.target);
+    fillCard(e.target, headlines);
+  }), { rootMargin: "300px" });
+  app.querySelectorAll(".paper-card").forEach(c => io.observe(c));
+}
+
+async function refreshKiosk() {
+  const cards = [...app.querySelectorAll(".paper-card[data-top]")];
+  const headlines = [];
+  for (const card of cards) {
+    const p = PAPERS.find(x => x.id === card.dataset.id);
+    forgetFeed(p.feeds[0]);
+    await fillCard(card, headlines, true);
+  }
+}
+
+async function fillCard(card, headlines, isRefresh = false) {
+  const p = PAPERS.find(x => x.id === card.dataset.id);
+  const head = card.querySelector("[data-head]");
+  if (!isRefresh) head.textContent = "Yuklanmoqda…";
+  try {
+    const items = await loadNews(p, true);
+    if (!card.isConnected) return;
+    const top = items.find(i => i.img) || items[0];
+    if (isRefresh && card.dataset.top && card.dataset.top !== top.title) {
+      card.classList.remove("fresh"); void card.offsetWidth; card.classList.add("fresh");
+    }
+    card.dataset.top = top.title;
+    head.textContent = trim(top.title, 70);
+    if (top.img) {
+      card.querySelector("[data-img]").src = top.img;
+      card.querySelector("[data-fig]").hidden = false;
+    }
+    card.querySelector("[data-text]").textContent =
+      items.filter(i => i !== top).slice(0, 4).map(i => i.title + ". " + i.text).join(" ");
+    headlines.push(`<b>${esc(p.name)}:</b> ${esc(top.title)}`);
+    const t = document.getElementById("ticker");
+    if (t && (!isRefresh || headlines.length >= 3)) t.innerHTML = headlines.join(" &nbsp;★&nbsp; ") + " &nbsp;★&nbsp; ";
+  } catch {
+    if (card.isConnected) head.textContent = "Bugungi son hali yetib kelmadi";
+  }
+}
+
+// =============================================================
+// GAZETA — sahifa bloklari
+// =============================================================
+const ITEMS = []; // o'qish oynasi uchun: data-i → maqola
+function reg(it) { ITEMS.push(it); return ITEMS.length - 1; }
+
+const dateline = it => `<span class="dateline">${esc(it.city.toUpperCase())} (${esc(it.source)}) —</span> `;
+const byline = it => `<div class="byline">${esc(it.source)} · soat ${timeStr(it.date)}</div>`;
+const bannerSize = t => t.length <= 26 ? "xl" : t.length <= 50 ? "l" : t.length <= 80 ? "m" : "s";
+
+function photo(it, cls = "", caption = true) {
   if (!it?.img) return "";
   return `<figure class="photo ${cls}">
-    <img src="${esc(it.img)}" alt="${esc(it.title)}" loading="lazy">
-    <figcaption>${esc(trim(it.title, 110))} <span class="credit">(${esc(it.source)} surati)</span></figcaption>
+    <img src="${esc(it.img)}" alt="" draggable="false">
+    ${caption ? `<figcaption>${esc(trim(it.title, 90))} <i>(${esc(it.source)} surati)</i></figcaption>` : ""}
   </figure>`;
 }
 function story(it, opts = {}) {
-  const { cls = "", n = 320, img = false } = opts;
+  const { cls = "", n = 400, img = false } = opts;
   return `
-    <article class="story ${cls}">
+    <article class="story ${cls}" data-i="${reg(it)}">
       <h3>${esc(it.title)}</h3>
       ${byline(it)}
-      ${img ? photo(it) : ""}
-      ${body(it, n)}
-      ${jump(it)}
+      ${img ? photo(it, "", false) : ""}
+      ${it.text ? `<p class="body-text">${dateline(it)}${esc(trim(it.text, n))}</p>` : ""}
+      <span class="jump">Batafsil ►</span>
     </article>`;
 }
-// Sarlavha uzunligiga qarab o'lcham
-function bannerSize(t) { return t.length <= 28 ? "xl" : t.length <= 55 ? "l" : t.length <= 90 ? "m" : "s"; }
+const fleuron = `<div class="fleuron" aria-hidden="true">❦</div>`;
+const stars = `<div class="stars" aria-hidden="true">★ ★ ★</div>`;
 
-function indexBox(paper, total) {
-  return `
-    <div class="index-box">
-      <div class="index-title">Ichkarida</div>
-      ${Array.from({ length: total }, (_, i) => `
-        <a class="index-row" href="#/${paper.id}/${i + 1}">
-          <span>${esc(SECTIONS[Math.min(i, SECTIONS.length - 1)])}</span><i></i><span>${i + 1}</span>
-        </a>`).join("")}
-    </div>`;
+function folio(paper, n, side, section) {
+  const left = `<span>${n}</span><span>${esc(paper.name)}</span><span>${esc(section)}</span>`;
+  const right = `<span>${esc(section)}</span><span>${fmtDate(new Date())}</span><span>${n}</span>`;
+  return `<div class="folio">${side === "left" ? left : right}</div>`;
+}
+function barcode(paper) {
+  const seed = issueNo(paper);
+  let bars = "";
+  for (let i = 0; i < 46; i++) bars += `<i style="width:${((seed * (i + 3)) % 3) + 1}px"></i>`;
+  return `<div class="barcode"><div class="bars">${bars}</div><div class="digits">4 780${seed} ${pad(new Date().getDate())}${pad(new Date().getMonth() + 1)}26</div></div>`;
 }
 
-function buildFront(items) {
-  const pool = [...items];
-  const take = (pred = () => true) => { const i = pool.findIndex(pred); return i < 0 ? null : pool.splice(i, 1)[0]; };
-  const lead = take(i => i.img) || take();
-  const left = take();
-  const right = take(i => i.text) || take();
-  const row = [take(), take(), take()].filter(Boolean);
-  const boxed = take(i => i.text) || take();
-  const briefs = Array.from({ length: 6 }, () => take()).filter(Boolean);
-  return { lead, left, right, row, boxed, briefs, rest: pool };
-}
-
-function frontHtml(f, paper, total) {
+// ---- 1-sahifa (muqova) ----
+function frontPage(paper, f, total, weather, rates) {
   const t = f.lead.text;
-  const first = t ? ((t.match(/^.{30,200}?[.!?](\s|$)/) || [t])[0]) : "";
-  const deck = trim(first, 200);
-  // Bosh xabarning qolgan matni (sarlavha ostidagi gap takrorlanmasin)
+  const first = t ? ((t.match(/^.{30,220}?[.!?](\s|$)/) || [t])[0]) : "";
+  const deck = trim(first, 210);
+  const w = weather?.current, d = weather?.daily;
   const leadRest = { ...f.lead, text: t.slice(first.length).trim() };
   return `
-    <div class="front">
-      <div class="over-line">${esc(f.lead.source)} xabar qilishicha · soat ${timeStr(new Date(f.lead.date))}</div>
-      <h2 class="banner ${bannerSize(f.lead.title)}">${esc(f.lead.title)}</h2>
-      ${deck ? `<p class="deck">${esc(deck)} ${f.lead.link && leadRest.text.length <= 40 ? jump(f.lead, "Batafsil") : ""}</p>` : ""}
+    <div class="pg front">
+      <div class="crease" aria-hidden="true"></div>
+      <div class="top-line"><span>Mustaqil tezkor gazeta</span><span>Har kuni chiqadi</span><span>I jild · № ${issueNo(paper)}</span></div>
+      <header class="masthead">
+        <div class="ear">
+          ${w ? `<div class="ear-title">Toshkentda havo</div>
+                 <div class="ear-big">${WICON(w.weather_code)} ${deg(w.temperature_2m)}</div>
+                 <div>${WMO(w.weather_code)}</div>
+                 <div>Kunduz ${deg(d.temperature_2m_max[0])}, tun ${deg(d.temperature_2m_min[0])}</div>`
+              : `<div class="ear-title">Extra</div><div class="ear-big">★</div><div>Tezkor son</div>`}
+        </div>
+        <div class="nameplate">
+          <h1 class="np-name ${paper.font}" style="--n:${paper.name.length}">${esc(paper.name)}</h1>
+          <div class="np-motto">❧ ${esc(paper.tag)} ❧</div>
+        </div>
+        <div class="ear">
+          ${rates?.USD ? `<div class="ear-title">Markaziy bank</div>
+                 <div class="ear-row"><b>$</b> ${money(+rates.USD.Rate)}</div>
+                 <div class="ear-row"><b>€</b> ${money(+rates.EUR.Rate)}</div>
+                 <div class="ear-row"><b>₽</b> ${(+rates.RUB.Rate).toFixed(2)}</div>`
+              : `<div class="ear-title">Extra</div><div class="ear-big">★</div><div>So'nggi nashr</div>`}
+        </div>
+      </header>
+      <div class="np-strip">
+        <span>${total} sahifa</span>
+        <span>Toshkent, ${fmtDate(new Date())}</span>
+        <span>Narxi ${money(paper.price)} so'm</span>
+      </div>
 
-      <div class="f-main">
-        <div class="col col-left">
-          ${f.left ? story(f.left, { cls: "stack", n: 700 }) : ""}
-        </div>
-        <div class="col col-center">
-          ${photo(f.lead, "big")}
-          ${f.briefs.length ? `
-          <div class="briefs">
-            <div class="briefs-title">Bugun qisqacha</div>
-            ${f.briefs.map(b => `<p class="brief"><b>${timeStr(new Date(b.date))}</b> ${b.link ? `<a href="${esc(b.link)}" target="_blank" rel="noopener">${esc(b.title)}</a>` : esc(b.title)} <span class="src">(${esc(b.source)})</span></p>`).join("")}
-          </div>` : ""}
-        </div>
-        <div class="col col-right">
+      <div class="over-line">${esc(f.lead.source)} xabar qilishicha · soat ${timeStr(f.lead.date)}</div>
+      <h2 class="banner ${bannerSize(f.lead.title)}" data-i="${reg(f.lead)}">${esc(f.lead.title)}</h2>
+      ${deck ? `<p class="deck">${esc(deck)}</p>` : ""}
+
+      <div class="front-grid">
+        <div class="front-photo">${photo(f.lead, "big")}</div>
+        <div class="front-side">
           ${leadRest.text.length > 40 ? `
-          <article class="story stack lead-story">
-            <h3>Bosh xabar: batafsil</h3>
-            ${byline(f.lead)}
-            ${body(leadRest, 900, "dropcap")}
-            ${jump(f.lead, "Davomini o'qing")}
-          </article>` : ""}
-          ${f.right ? story(f.right, { n: 300 }) : ""}
+            <article class="story lead-story" data-i="${reg(f.lead)}">
+              <h3 class="stack">Bosh xabar</h3>
+              <p class="body-text dropcap">${dateline(f.lead)}${esc(trim(leadRest.text, 600))}</p>
+              <span class="jump">Batafsil ►</span>
+            </article>` : ""}
+          ${f.side ? story(f.side, { cls: "stack", n: 320 }) : ""}
         </div>
       </div>
 
-      ${f.row.length ? `<div class="f-row">${f.row.map(it => story(it, { img: true, n: 260 })).join("")}</div>` : ""}
-
-      ${f.boxed ? `
-      <section class="boxed">
-        <h2 class="boxed-head">${esc(f.boxed.title)}</h2>
-        ${byline(f.boxed)}
-        ${body(f.boxed, 1200, "cols3")}
-        ${jump(f.boxed)}
-      </section>` : ""}
-
-      ${total > 1 ? indexBox(paper, total) : ""}
+      <div class="front-bottom">
+        ${f.row.map(it => story(it, { n: 240 })).join("")}
+        <div class="index-box">
+          <div class="index-title">Ichkarida</div>
+          ${f.index.map(([name, n]) => `<div class="index-row" data-goto="${n - 1}"><span>${esc(name)}</span><i></i><span>${n}</span></div>`).join("")}
+          ${barcode(paper)}
+        </div>
+      </div>
     </div>`;
 }
 
-function innerHtml(list) {
-  const [first, ...rest] = list;
+// ---- Ichki sahifa ----
+const SECTIONS = ["Voqealar", "Jamiyat", "Mintaqa", "Turli xabarlar", "Dunyo", "Kun mavzusi", "Sharh", "Xronika", "Tafsilotlar", "So'nggi xabarlar"];
+function innerPage(paper, list, n, compact) {
+  const side = n % 2 === 0 ? "left" : "right";
+  const section = SECTIONS[(n - 2) % SECTIONS.length];
+  const [lead, ...rest] = list;
   return `
-    <div class="inner">
-      <h2 class="banner ${bannerSize(first.title)} inner-banner">${esc(first.title)}</h2>
-      <div class="inner-lead">
-        ${photo(first, "big")}
-        <div>
-          ${byline(first)}
-          ${body(first, 800, "dropcap")}
-          ${jump(first)}
+    <div class="pg inner ${side} ${compact ? "compact" : ""}">
+      ${folio(paper, n, side, section)}
+      <div class="section-head"><span>${esc(section)}</span></div>
+      <h2 class="banner inner-banner ${bannerSize(lead.title)}" data-i="${reg(lead)}">${esc(lead.title)}</h2>
+      <div class="inner-lead" data-i="${reg(lead)}">
+        ${photo(lead, "big")}
+        <div class="inner-lead-text">
+          ${byline(lead)}
+          ${lead.text ? `<p class="body-text dropcap">${dateline(lead)}${esc(trim(lead.text, compact ? 260 : 520))}</p>` : ""}
+          <span class="jump">Batafsil ►</span>
         </div>
       </div>
-      <div class="inner-cols">${rest.map(it => story(it, { img: true, n: 340 })).join("")}</div>
+      ${rest.length ? `<div class="inner-cols">${rest.map((it, i) => story(it, { img: (i === 0 || i === 4) && !compact, n: compact ? 240 : 520 })).join(stars)}</div>` : fleuron}
     </div>`;
 }
 
-// ---------- Gazeta ----------
-async function renderPaper(paper, pageNo) {
-  app.innerHTML = `
-    <div class="desk">
-      <div class="np-tools">
-        <button class="tool-btn" onclick="location.hash=''">← Do'kon</button>
-        <nav class="pager" id="pager"></nav>
+// ---- E'lonlar sahifasi (sahifalar juft bo'lishi uchun) ----
+function adsPage(paper, n) {
+  const side = n % 2 === 0 ? "left" : "right";
+  const others = PAPERS.filter(p => p !== paper).slice(0, 6);
+  return `
+    <div class="pg inner ads ${side}">
+      ${folio(paper, n, side, "E'lonlar")}
+      <div class="section-head"><span>E'lonlar</span></div>
+      <div class="ads-grid">
+        <div class="ad big"><div class="ad-k">Diqqat!</div><div class="ad-h">Gazeta Do'konida<br>${PAPERS.length} xil gazeta</div><div>Har biri — bugungi eng so'nggi xabarlar bilan</div></div>
+        <div class="ad"><div class="ad-h">Obuna — bepul</div><div>Har safar ochganingizda yangi son tayyor</div></div>
+        <div class="ad inv"><div class="ad-h">Telefonda ham</div><div>Barmoq bilan varaqlang</div></div>
+        <div class="ad"><div class="ad-k">Javondan oling:</div>${others.map(p => `<div class="ad-row ${p.font}">${esc(p.name)}</div>`).join("")}</div>
+        <div class="ad"><div class="ad-h">Bosmaxona</div><div>Ushbu son ${timeStr(Date.now())} da bosishga topshirildi</div></div>
       </div>
-      <article class="newspaper" id="sheet">
-        <header class="masthead">
-          <div class="extra-box big">Extra</div>
-          <div class="nameplate">
-            <h1 class="np-name ${paper.font}">${esc(paper.name)}</h1>
-            <div class="np-motto">${esc(paper.tag)}</div>
-          </div>
-          <div class="extra-box big">Extra</div>
-        </header>
-        <div class="np-strip">
-          <span>№ ${issueNo(paper)}</span>
-          <span>${fmtDate(new Date())}</span>
-          <span>Narxi ${esc(paper.price)}</span>
-        </div>
-        <div id="np-body"><div class="status"><span class="spinner">✠</span><br>Bosmaxonadan olib kelinmoqda…</div></div>
-      </article>
+      ${fleuron}
     </div>`;
-  window.scrollTo(0, 0);
+}
 
-  const el = document.getElementById("np-body");
-  let items;
-  try { items = await loadNews(paper); }
-  catch {
-    el.innerHTML = `<div class="status">Afsus, bugungi sonni yuklab bo'lmadi.<br><br><button class="tool-btn dark" id="retry">Qayta urinish</button></div>`;
-    document.getElementById("retry").onclick = () => renderPaper(paper, pageNo);
+// ---- Orqa muqova: ma'lumotnoma ----
+function backPage(paper, briefs, n, weather, rates) {
+  const side = n % 2 === 0 ? "left" : "right";
+  const d = weather?.daily, w = weather?.current;
+  const ccy = ["USD", "EUR", "RUB", "GBP", "CNY", "KZT", "TRY", "JPY", "KRW", "AED"];
+  return `
+    <div class="pg inner back ${side}">
+      ${folio(paper, n, side, "Ma'lumotnoma")}
+      <div class="section-head"><span>Ma'lumotnoma</span></div>
+      <div class="back-grid">
+        <div class="box">
+          <div class="box-title">Ob-havo · Toshkent</div>
+          ${w ? `
+            <div class="weather-now">${WICON(w.weather_code)} <b>${deg(w.temperature_2m)}</b> ${WMO(w.weather_code)}</div>
+            <div class="small">Shamol ${Math.round(w.wind_speed_10m)} km/soat · Namlik ${w.relative_humidity_2m}%</div>
+            <table class="tbl">
+              ${d.time.map((t, i) => `<tr><td>${i === 0 ? "Bugun" : i === 1 ? "Ertaga" : DAYS[new Date(t).getDay()]}</td><td>${WICON(d.weather_code[i])}</td><td>${deg(d.temperature_2m_max[i])} / ${deg(d.temperature_2m_min[i])}</td></tr>`).join("")}
+            </table>
+            <div class="small">Quyosh chiqishi ${d.sunrise[0].slice(11)} · botishi ${d.sunset[0].slice(11)}</div>`
+          : `<div class="small">Ma'lumot olinmadi</div>`}
+        </div>
+        <div class="box">
+          <div class="box-title">Valyuta kurslari</div>
+          ${rates ? `
+            <table class="tbl rates">
+              ${ccy.filter(c => rates[c]).map(c => {
+                const r = rates[c], diff = +r.Diff;
+                return `<tr><td><b>${c}</b> ${r.Nominal !== "1" ? `<small>×${r.Nominal}</small>` : ""}</td><td>${(+r.Rate).toLocaleString("ru-RU")}</td><td class="${diff > 0 ? "up" : diff < 0 ? "down" : ""}">${diff > 0 ? "▲" : diff < 0 ? "▼" : "•"}${Math.abs(diff)}</td></tr>`;
+              }).join("")}
+            </table>
+            <div class="small">O'zbekiston Markaziy banki, ${esc(rates.USD?.Date || "")}</div>`
+          : `<div class="small">Ma'lumot olinmadi</div>`}
+        </div>
+      </div>
+      ${briefs.length ? `
+      <div class="box briefs">
+        <div class="box-title">Bugun qisqacha</div>
+        ${briefs.map(b => `<p class="brief" data-i="${reg(b)}"><b>${timeStr(b.date)}</b> ${esc(b.title)} <i>(${esc(b.source)})</i></p>`).join("")}
+      </div>` : ""}
+      <div class="colophon">
+        <div class="np-name small-name ${paper.font}">${esc(paper.name)}</div>
+        <div>Muassis: Gazeta Do'koni. Gazeta ochiq yangilik lentalari asosida avtomatik teriladi.</div>
+        <div>Manbalar: ${[...new Set(paper.feeds.map(k => F[k].name))].map(esc).join(", ")}. Har bir xabar asl manbaga havola qilingan.</div>
+        <div>Bosishga topshirildi: ${timeStr(Date.now())} · Adadi: cheksiz · Buyurtma № ${issueNo(paper) * 7}</div>
+        ${barcode(paper)}
+      </div>
+    </div>`;
+}
+
+// Maqolalarni sahifalarga taqsimlash
+function buildPages(paper, items, compact, weather, rates) {
+  ITEMS.length = 0;
+  const pool = [...items];
+  const take = (pred = () => true) => { const i = pool.findIndex(pred); return i < 0 ? null : pool.splice(i, 1)[0]; };
+
+  const front = { lead: take(i => i.img) || take() };
+  front.side = compact ? null : take();
+  front.row = compact ? [] : [take(), take()].filter(Boolean);
+  const briefs = [];
+  const backBriefCount = compact ? 5 : 8;
+
+  // ichki sahifalar
+  const perPage = compact ? 4 : 9;
+  const innerLists = [];
+  while (pool.length > backBriefCount + 1) {
+    const lead = take(i => i.img) || take();
+    const rest = Array.from({ length: perPage - 1 }, () => take()).filter(Boolean);
+    innerLists.push([lead, ...rest]);
+  }
+  briefs.push(...pool.splice(0, backBriefCount));
+
+  let total = 1 + innerLists.length + 1;
+  const needAds = total % 2 === 1;
+  if (needAds) total++;
+
+  front.index = [
+    ...innerLists.map((_, i) => [SECTIONS[i % SECTIONS.length], i + 2]),
+    ...(needAds ? [["E'lonlar", innerLists.length + 2]] : []),
+    ["Ma'lumotnoma", total]
+  ].slice(0, compact ? 6 : 8);
+
+  const pages = [frontPage(paper, front, total, weather, rates)];
+  innerLists.forEach((l, i) => pages.push(innerPage(paper, l, i + 2, compact)));
+  if (needAds) pages.push(adsPage(paper, pages.length + 1));
+  pages.push(backPage(paper, briefs, total, weather, rates));
+  return pages;
+}
+
+// =============================================================
+// GAZETA — kitob
+// =============================================================
+let book = null, bookPaper = null;
+function destroyBook() {
+  clearInterval(refreshTimer);
+  if (book) { try { book.destroy(); } catch {} book = null; bookPaper = null; }
+}
+const isCompact = () => window.innerWidth < 600;                          // telefon: kattaroq harflar, kamroq maqola
+const isSingle = () => window.innerWidth / window.innerHeight < 1.15;     // tik ekran: bitta katta sahifa
+
+async function renderPaper(paper, startPage = 0) {
+  destroyBook();
+  document.body.classList.add("reading");
+  app.innerHTML = `
+    <div class="reader">
+      <nav class="fb-bar" aria-label="Gazeta boshqaruvi">
+        <button class="fb-btn" id="to-shop" title="Do'konga qaytish">${icon("storefront")}</button>
+        <button class="fb-btn wide-only" id="first" title="Birinchi sahifa">${icon("arrow-line-left")}</button>
+        <button class="fb-btn" id="prev-bar" title="Oldingi sahifa">${icon("arrow-left")}</button>
+        <input class="fb-page" id="page-ind" inputmode="numeric" aria-label="Sahifa raqami" value="…">
+        <button class="fb-btn" id="next-bar" title="Keyingi sahifa">${icon("arrow-right")}</button>
+        <button class="fb-btn wide-only" id="last" title="Oxirgi sahifa">${icon("arrow-line-right")}</button>
+        <span class="fb-sep wide-only"></span>
+        <button class="fb-btn" id="zoom-btn" title="Kattalashtirish">${icon("magnifying-glass-plus")}</button>
+        <button class="fb-btn" id="toc-btn" title="Mundarija">${icon("list-bullets")}</button>
+        <button class="fb-btn" id="play-btn" title="Avtomatik varaqlash">${icon("play")}</button>
+        <button class="fb-btn" id="sound-btn" title="Varaq ovozi">${icon(soundOn ? "speaker-high" : "speaker-slash")}</button>
+        <button class="fb-btn wide-only" id="full-btn" title="To'liq ekran">${icon("corners-out")}</button>
+      </nav>
+      <div class="fresh-bar" id="fresh-bar" hidden></div>
+      <div class="book-stage" id="stage">
+        <div class="status"><span class="spinner">${icon("newspaper")}</span><br>Bosmaxonadan yangi son olib kelinmoqda…</div>
+      </div>
+      <button class="side-arrow left" id="prev" aria-label="Oldingi sahifa">${icon("caret-left")}</button>
+      <button class="side-arrow right" id="next" aria-label="Keyingi sahifa">${icon("caret-right")}</button>
+      <div class="reader-foot">
+        <span class="foot-name ${paper.font}">${esc(paper.name)}</span>
+        <span class="hint">${icon("hand-grabbing")} Burchagidan ushlab varaqlang · maqolani bosib kattalashtiring</span>
+        <span class="updated" id="updated"></span>
+      </div>
+      <aside class="toc" id="toc" hidden></aside>
+    </div>
+    <div class="lupa" id="lupa" hidden></div>`;
+  window.scrollTo(0, 0);
+  document.getElementById("to-shop").onclick = () => { location.hash = ""; };
+  document.getElementById("sound-btn").onclick = e => {
+    soundOn = !soundOn;
+    localStorage.setItem("sound", soundOn ? "on" : "off");
+    e.currentTarget.innerHTML = icon(soundOn ? "speaker-high" : "speaker-slash");
+  };
+
+  const stage = document.getElementById("stage");
+  let items, weather, rates;
+  try {
+    [items, weather, rates] = await Promise.all([loadNews(paper), loadWeather(), loadRates()]);
+  } catch {
+    stage.innerHTML = `<div class="status">Afsus, bugungi sonni yuklab bo'lmadi.<br><br><button class="tool-btn" id="retry">Qayta urinish</button></div>`;
+    document.getElementById("retry").onclick = () => renderPaper(paper, startPage);
     return;
   }
   if (!location.hash.startsWith("#/" + paper.id)) return;
 
-  const front = buildFront(items);
-  const innerPages = [];
-  for (let i = 0; i < front.rest.length; i += 7) innerPages.push(front.rest.slice(i, i + 7));
-  const total = 1 + innerPages.length;
-  const p = Math.min(Math.max(1, pageNo || 1), total);
+  const compact = isCompact();
+  const pages = buildPages(paper, items, compact, weather, rates);
 
-  const section = SECTIONS[Math.min(p - 1, SECTIONS.length - 1)];
-  el.innerHTML = `
-    ${p > 1 ? `<div class="page-head"><span>${p}-sahifa</span><span class="page-section">${esc(section)}</span><span>${esc(paper.name)}</span></div>` : ""}
-    ${p === 1 ? frontHtml(front, paper, total) : innerHtml(innerPages[p - 2])}
-    <footer class="page-foot">
-      <span>${p > 1 ? `<a href="#/${paper.id}/${p - 1}">◄ ${p - 1}-sahifa</a>` : ""}</span>
-      <span>— ${p} —</span>
-      <span>${p < total ? `<a href="#/${paper.id}/${p + 1}">Davomi ${p + 1}-sahifada ►</a>` : "Oxirgi sahifa"}</span>
-    </footer>`;
+  // Haqiqiy gazeta o'lchami: sahifa nisbati ~2:3 (tabloid gazeta), ekranni deyarli to'liq egallaydi.
+  // Tik ekranda — bitta katta sahifa (gazetani qo'lda ushlagandek), yotiq ekranda — ikki sahifa yonma-yon.
+  const RATIO = 0.66;                       // eni / bo'yi
+  const single = isSingle();
+  const availH = window.innerHeight - 46 - (compact ? 34 : 40);
+  const availW = stage.clientWidth - (compact ? 0 : 90);   // chetdagi strelkalarga joy
+  const baseW = Math.floor(single ? Math.min(availW, availH * RATIO) : Math.min(availW, availH * RATIO * 2));
+  stage.innerHTML = `<div class="book-holder ${compact ? "compact-mode" : ""} ${single ? "single" : ""}" id="holder" style="width:${baseW}px"><div class="book" id="book">${pages.map((p, i) => `<div class="page" data-density="soft" data-n="${i}">${p}</div>`).join("")}</div></div>`;
 
-  document.getElementById("pager").innerHTML = Array.from({ length: total }, (_, i) =>
-    `<a href="#/${paper.id}/${i + 1}" class="${i + 1 === p ? "on" : ""}">${i + 1}</a>`).join("");
+  book = new St.PageFlip(document.getElementById("book"), {
+    width: 528, height: 800,
+    size: "stretch",
+    // StPageFlip blok eni < minWidth*2 bo'lsa bitta sahifali rejimga o'tadi —
+    // tik ekranda kattalashtirilganda ham bitta sahifa qolishi uchun minWidth ni katta qo'yamiz
+    minWidth: single ? Math.floor(baseW / 2) + 2 : 200,
+    maxWidth: 2400, minHeight: 303, maxHeight: 3636,
+    showCover: true,
+    usePortrait: single,
+    flippingTime: 1600,          // sekin va mayin, silliq varaqdek
+    maxShadowOpacity: 0.55,
+    drawShadow: true,
+    showPageCorners: true,
+    disableFlipByClick: true,    // bosganda varaqlamasin — maqolani ochadi
+    mobileScrollSupport: false,
+    swipeDistance: 20,
+    startPage: Math.min(startPage, pages.length - 1)
+  });
+  book.loadFromHTML(document.querySelectorAll("#book .page"));
+  bookPaper = paper;
 
-  const sheet = document.getElementById("sheet");
-  sheet.dataset.page = p;
-  sheet.dataset.total = total;
-  sheet.classList.remove("turn"); void sheet.offsetWidth; sheet.classList.add("turn");
+  const ind = document.getElementById("page-ind");
+  const updateInd = () => {
+    const i = book.getCurrentPageIndex(), total = book.getPageCount();
+    const orient = book.getOrientation?.();
+    ind.value = orient === "landscape" && i > 0 && i < total - 1
+      ? `${i + 1}-${Math.min(i + 2, total)}/${total}`
+      : `${i + 1}/${total}`;
+    document.getElementById("stage").classList.toggle("closed", i === 0 && !single);
+    document.getElementById("stage").classList.toggle("closed-back", i === total - 1 && !single);
+  };
+  updateInd();
+  book.on("flip", e => {
+    updateInd();
+    history.replaceState(null, "", `#/${paper.id}/${e.data + 1}`);
+  });
+  book.on("changeState", e => { if (e.data === "flipping" || e.data === "user_fold") rustleOnce(); });
+  const $ = id => document.getElementById(id);
+  $("prev").onclick = $("prev-bar").onclick = () => book.flipPrev("top");
+  $("next").onclick = $("next-bar").onclick = () => book.flipNext("top");
+  $("first").onclick = () => book.flip(0, "top");
+  $("last").onclick = () => book.flip(book.getPageCount() - 1, "top");
+
+  // Sahifa raqamini yozib o'tish
+  ind.onfocus = () => ind.select();
+  ind.onkeydown = e => { if (e.key === "Enter") ind.blur(); e.stopPropagation(); };
+  ind.onchange = ind.onblur = () => {
+    const n = parseInt(ind.value, 10);
+    if (n >= 1 && n <= book.getPageCount() && n - 1 !== book.getCurrentPageIndex()) book.flip(n - 1, "top");
+    else updateInd();
+  };
+
+  // Mundarija
+  const toc = $("toc");
+  toc.innerHTML = `<div class="toc-head">Mundarija <button class="fb-btn" id="toc-close" aria-label="Yopish">${icon("x")}</button></div>` +
+    [...document.querySelectorAll("#book .page")].map((pg, i) => {
+      const title = pg.querySelector(".banner")?.textContent || pg.querySelector(".section-head span")?.textContent || "";
+      const sec = i === 0 ? "Muqova" : pg.querySelector(".section-head span")?.textContent || "";
+      return `<button class="toc-row" data-p="${i}"><b>${i + 1}</b><span><small>${esc(sec)}</small>${esc(trim(title, 80))}</span></button>`;
+    }).join("");
+  $("toc-btn").onclick = () => { toc.hidden = !toc.hidden; };
+  toc.onclick = e => {
+    if (e.target.closest("#toc-close")) { toc.hidden = true; return; }
+    const row = e.target.closest("[data-p]");
+    if (row) { book.flip(+row.dataset.p, "top"); toc.hidden = true; }
+  };
+
+  // Avtomatik varaqlash
+  let playT = null;
+  const stopPlay = () => { clearInterval(playT); playT = null; $("play-btn").innerHTML = icon("play"); };
+  $("play-btn").onclick = () => {
+    if (playT) return stopPlay();
+    $("play-btn").innerHTML = icon("pause");
+    playT = setInterval(() => {
+      if (!book || bookPaper !== paper) return stopPlay();
+      if (book.getCurrentPageIndex() >= book.getPageCount() - (single ? 1 : 2)) book.flip(0, "top");
+      else book.flipNext("top");
+    }, 6000);
+  };
+
+  // Kattalashtirish (gazetani yuzga yaqinlashtirgandek)
+  let zoom = 1;
+  $("zoom-btn").onclick = () => {
+    zoom = zoom === 1 ? 1.6 : zoom === 1.6 ? 2.2 : 1;
+    const holder = $("holder"), st = $("stage");
+    st.classList.toggle("zoomed", zoom > 1);
+    holder.style.zoom = zoom; // CSS zoom — kitob o'lchami o'zgarmaydi, varaqlash ishlayveradi
+    $("zoom-btn").innerHTML = icon(zoom === 2.2 ? "magnifying-glass-minus" : "magnifying-glass-plus");
+    $("zoom-btn").title = zoom > 1 ? `Kattalik ×${zoom}` : "Kattalashtirish";
+    // ko'rinib turgan sahifani markazga suramiz (yopiq muqovada — o'ng, orqa muqovada — chap yarmi)
+    const maxX = st.scrollWidth - st.clientWidth;
+    st.scrollLeft = st.classList.contains("closed") ? maxX : st.classList.contains("closed-back") ? 0 : maxX / 2;
+    st.scrollTop = 0;
+  };
+
+  // To'liq ekran
+  $("full-btn").onclick = () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen?.().then(() => setTimeout(() => renderPaper(paper, book?.getCurrentPageIndex() || 0), 300));
+  };
+
+  // Yangi xabarlar chiqqanini kuzatamiz — o'qishni buzmasdan "yangi son" taklif qilamiz
+  const known = new Set(items.map(i => i.title));
+  document.getElementById("updated").textContent = `Yangilandi ${timeStr(Date.now())}`;
+  clearInterval(refreshTimer);
+  refreshTimer = setInterval(async () => {
+    if (bookPaper !== paper) return;
+    paper.feeds.forEach(forgetFeed);
+    try {
+      const fresh = await loadNews(paper);
+      if (bookPaper !== paper) return;
+      document.getElementById("updated").textContent = `Tekshirildi ${timeStr(Date.now())}`;
+      const news = fresh.filter(i => !known.has(i.title));
+      if (!news.length) return;
+      const bar = document.getElementById("fresh-bar");
+      bar.innerHTML = `${icon("bell-ringing")} <b>${news.length} ta yangi xabar!</b> <span>${esc(trim(news[0].title, 70))}</span> <button class="tool-btn" id="fresh-btn">${icon("arrow-clockwise")} Yangi sonni olish</button>`;
+      bar.hidden = false;
+      document.getElementById("fresh-btn").onclick = () => renderPaper(paper, 0);
+    } catch {}
+  }, READER_REFRESH_MS);
+
+  // Maqolani "lupa" bilan o'qish
+  document.getElementById("book").addEventListener("click", e => {
+    const g = e.target.closest("[data-goto]");
+    if (g) { book.flip(+g.dataset.goto, "top"); return; }
+    const el = e.target.closest("[data-i]");
+    if (el) openLupa(ITEMS[+el.dataset.i]);
+  });
+}
+let rustleLock = false;
+function rustleOnce() {
+  if (rustleLock) return;
+  rustleLock = true; rustle(1.1);
+  setTimeout(() => (rustleLock = false), 900);
 }
 
-// ---------- Yo'naltirish ----------
+function openLupa(it) {
+  if (!it) return;
+  const l = document.getElementById("lupa");
+  l.innerHTML = `
+    <div class="lupa-sheet" role="dialog" aria-modal="true" aria-label="${esc(it.title)}">
+      <button class="lupa-close" aria-label="Yopish">${icon("x")}</button>
+      <div class="over-line">${esc(it.source)} · ${fmtDate(new Date(it.date || Date.now()))}, soat ${timeStr(it.date)}</div>
+      <h2 class="lupa-title">${esc(it.title)}</h2>
+      ${photo(it, "big")}
+      ${it.text ? `<p class="body-text dropcap">${dateline(it)}${esc(it.text)}</p>` : ""}
+      ${it.link ? `<a class="lupa-link" href="${esc(it.link)}" target="_blank" rel="noopener">To'liq maqolani ${esc(it.source)} saytida o'qish ►</a>` : ""}
+    </div>`;
+  l.hidden = false;
+  const close = () => { l.hidden = true; l.innerHTML = ""; };
+  l.querySelector(".lupa-close").onclick = close;
+  l.onclick = e => { if (e.target === l) close(); };
+}
+
+// =============================================================
+// Yo'naltirish va boshqaruv
+// =============================================================
 function route() {
   const [id, page] = location.hash.replace(/^#\/?/, "").split("/");
   const paper = PAPERS.find(p => p.id === id);
-  paper ? renderPaper(paper, parseInt(page, 10) || 1) : renderKiosk();
+  if (!paper) return renderKiosk();
+  const n = Math.max(0, (parseInt(page, 10) || 1) - 1);
+  if (book && bookPaper === paper) { if (book.getCurrentPageIndex() !== n) book.flip(n, "top"); return; }
+  renderPaper(paper, n);
 }
 
-// Klaviatura bilan varaqlash: ← →
 document.addEventListener("keydown", e => {
-  const sheet = document.getElementById("sheet");
-  if (!sheet?.dataset.page) return;
-  const [id] = location.hash.replace(/^#\/?/, "").split("/");
-  const p = +sheet.dataset.page, total = +sheet.dataset.total;
-  if (e.key === "ArrowRight" && p < total) location.hash = `#/${id}/${p + 1}`;
-  if (e.key === "ArrowLeft" && p > 1) location.hash = `#/${id}/${p - 1}`;
+  const l = document.getElementById("lupa");
+  if (e.key === "Escape" && l && !l.hidden) { l.hidden = true; return; }
+  if (!book) return;
+  if (e.key === "ArrowRight") book.flipNext("top");
+  if (e.key === "ArrowLeft") book.flipPrev("top");
+});
+
+// Ekran o'lchami o'zgarsa (telefon burilsa) — gazetani qayta teramiz
+// Ekran o'lchami o'zgarsa — gazetani yangi o'lchamga qayta teramiz
+let lastSize = `${window.innerWidth}x${window.innerHeight}`, resizeT;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeT);
+  resizeT = setTimeout(() => {
+    const size = `${window.innerWidth}x${window.innerHeight}`;
+    if (book && bookPaper && size !== lastSize && !document.getElementById("stage")?.classList.contains("zoomed")) {
+      renderPaper(bookPaper, book.getCurrentPageIndex());
+    }
+    lastSize = size;
+  }, 350);
 });
 
 // Yuklanmagan rasmlarni yashiramiz
 document.addEventListener("error", e => {
   if (e.target.tagName === "IMG") (e.target.closest("figure") || e.target).hidden = true;
 }, true);
+
+// Sahifaga qaytilganda darhol yangilash
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible") return;
+  if (!book && app.querySelector(".kiosk")) refreshKiosk();
+});
 
 window.addEventListener("hashchange", route);
 route();
