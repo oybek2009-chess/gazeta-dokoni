@@ -556,6 +556,63 @@ function frontPage(paper, f, total, weather, rates) {
 }
 
 // ---- Ichki sahifa ----
+// Bo'lim ikonkalari (Phosphor)
+const SECTION_ICONS = { "Voqealar": "lightning", "Jamiyat": "users-three", "Mintaqa": "map-trifold", "Turli xabarlar": "shuffle", "Dunyo": "globe-hemisphere-east", "Kun mavzusi": "push-pin", "Sharh": "chat-centered-text", "Xronika": "clock-counter-clockwise", "Tafsilotlar": "magnifying-glass", "So'nggi xabarlar": "broadcast" };
+// O'zbek xalq maqollari
+const PROVERBS = [
+  "Mehnatning tagi — rohat.",
+  "Ilm olish — igna bilan quduq qazish.",
+  "Yaxshi so'z — jon ozig'i, yomon so'z — bosh qozig'i.",
+  "Sabrning tagi — sariq oltin.",
+  "Bir yigitga yetmish hunar oz.",
+  "Oz-oz o'rganib dono bo'lur, qatra-qatra yig'ilib daryo bo'lur.",
+  "Til — dil kaliti.",
+  "Vaqt — oltindan qimmat.",
+  "Bilagi zo'r birni yiqar, bilimi zo'r — mingni.",
+  "Do'st achitib gapirar, dushman — kuldirib.",
+];
+// Sonning umumiy ma'lumotlari (buildPages to'ldiradi) — "Son raqamlarda" va ob-havo qutichalari uchun
+let ISSUE = {};
+const HOUSE_ADS = [
+  { icon: "storefront", k: "Gazeta Do'koni", h: () => `${PAPERS.length} xil gazeta`, t: "Javondan sevimli gazetangizni tanlang" },
+  { icon: "telegram-logo", k: "Muallif bilan aloqa", h: () => "@x3_stone", t: "Taklif, savol va hamkorlik uchun yozing" },
+  { icon: "device-mobile", k: "Telefonda ham", h: () => "Barmoq bilan varaqlang", t: "Gazeta qo'lingizda kitobdek ochiladi" },
+  { icon: "arrows-clockwise", k: "Har doim yangi", h: () => "Har 5 daqiqada", t: "Yangi xabar chiqishi bilan son yangilanadi" },
+];
+const CLASSIFIEDS = [
+  ["Kerak", "Tajribali muxbir. Tahririyatga murojaat qiling."],
+  ["Obuna", "Bepul. Har safar ochganingizda yangi son."],
+  ["Xizmat", "Gazetani istalgan sahifasidan o'qish — panel orqali."],
+  ["Diqqat", "Maqolani bosing — u kattalashib ochiladi."],
+  ["Fon", "Stol fonini palitra tugmasi bilan almashtiring."],
+];
+function fillerBoxes(n, compact) {
+  // kichikdan kattaga: ustun oxiridagi bo'shliqqa qaysi biri sig'sa, o'shasi ko'rinadi
+  const out = [];
+  if (ISSUE.wcode != null) out.push(`<aside class="filler line">${WICON(ISSUE.wcode)} Toshkentda <b>${deg(ISSUE.temp)}</b> · ${esc(WMO(ISSUE.wcode))}</aside>`);
+  if (ISSUE.usd) out.push(`<aside class="filler line">${icon("currency-dollar")} $1 = <b>${money(ISSUE.usd)}</b> so'm · Markaziy bank</aside>`);
+  out.push(`<aside class="filler line">${icon("telegram-logo")} Muallif bilan aloqa: <b>@x3_stone</b></aside>`);
+  if (ISSUE.count) out.push(`<aside class="filler numbers"><div class="filler-k">${icon("hash")} Son raqamlarda</div>
+    <div class="num-row"><b>${ISSUE.count}</b><span>ta xabar</span></div>
+    <div class="num-row"><b>${ISSUE.sources}</b><span>ta manba</span></div></aside>`);
+  const ad = HOUSE_ADS[n % HOUSE_ADS.length];
+  out.push(`<aside class="filler house-ad"><div class="ad-ic">${icon(ad.icon)}</div><div class="filler-k">${esc(ad.k)}</div><b>${esc(ad.h())}</b><small>${esc(ad.t)}</small></aside>`);
+  if (!compact) out.push(`<aside class="filler classifieds"><div class="filler-k">${icon("megaphone-simple")} Kichik e'lonlar</div>${CLASSIFIEDS.map(([k, t]) => `<p><b>${k}.</b> ${t}</p>`).join("")}</aside>`);
+  return out.join("");
+}
+
+function backExtras(n) {
+  const ad = HOUSE_ADS[(n + 1) % HOUSE_ADS.length];
+  return [
+    ISSUE.count ? `<aside class="filler numbers"><div class="filler-k">${icon("hash")} Son raqamlarda</div>
+      <div class="num-row"><b>${ISSUE.count}</b><span>ta xabar</span></div>
+      <div class="num-row"><b>${ISSUE.sources}</b><span>ta manba</span></div>
+      ${ISSUE.usd ? `<div class="num-row"><b>${money(ISSUE.usd)}</b><span>so'm = $1</span></div>` : ""}</aside>` : "",
+    `<aside class="filler house-ad"><div class="ad-ic">${icon(ad.icon)}</div><div class="filler-k">${esc(ad.k)}</div><b>${esc(ad.h())}</b><small>${esc(ad.t)}</small></aside>`,
+    `<aside class="filler classifieds"><div class="filler-k">${icon("megaphone-simple")} Kichik e'lonlar</div>${CLASSIFIEDS.slice(0, 4).map(([k, t]) => `<p><b>${k}.</b> ${t}</p>`).join("")}</aside>`,
+  ].join("");
+}
+
 const SECTIONS = ["Voqealar", "Jamiyat", "Mintaqa", "Turli xabarlar", "Dunyo", "Kun mavzusi", "Sharh", "Xronika", "Tafsilotlar", "So'nggi xabarlar"];
 function innerPage(paper, list, n, compact) {
   const side = n % 2 === 0 ? "left" : "right";
@@ -564,7 +621,7 @@ function innerPage(paper, list, n, compact) {
   return `
     <div class="pg inner ${side} ${compact ? "compact" : ""}">
       ${folio(paper, n, side, section)}
-      <div class="section-head"><span>${esc(section)}</span></div>
+      <div class="section-head"><span>${icon(SECTION_ICONS[section] || "newspaper")} ${esc(section)}</span></div>
       <h2 class="banner inner-banner ${bannerSize(lead.title)}" data-i="${reg(lead)}">${esc(lead.title)}</h2>
       <div class="inner-lead" data-i="${reg(lead)}">
         ${photo(lead, "big")}
@@ -572,9 +629,12 @@ function innerPage(paper, list, n, compact) {
           ${byline(lead)}
           ${lead.text ? `<p class="body-text dropcap">${dateline(lead)}${esc(trim(lead.text, compact ? 260 : 520))}</p>` : ""}
           <span class="jump">Batafsil ►</span>
+          ${rest.length > 1 ? `<div class="on-page"><div class="filler-k">Shu sahifada</div>${rest.slice(0, 4).map(it => `<div class="on-page-row" data-i="${reg(it)}">■ ${esc(trim(it.title, 60))}</div>`).join("")}</div>` : ""}
         </div>
       </div>
-      ${rest.length ? `<div class="inner-cols">${rest.map((it, i) => story(it, { img: (i === 0 || i === 4) && !compact, n: compact ? 240 : 520 })).join(stars)}</div>` : fleuron}
+      ${rest.length ? `<div class="inner-cols">${rest.map((it, i) => story(it, { img: (i === 0 || i === 4) && !compact, n: compact ? 240 : 520 })).join(stars)}${fillerBoxes(n, compact)}</div>` : fleuron}
+      <div class="page-ribbon"><small>Kun maqoli</small>${icon("quotes")} ${esc(PROVERBS[(n * 3) % PROVERBS.length])} ${icon("quotes")}</div>
+      <div class="turn-note">${side === "right" ? "Davomi keyingi sahifada ►" : "◄ Oldingi sahifadan"}</div>
     </div>`;
 }
 
@@ -587,11 +647,13 @@ function adsPage(paper, n) {
       ${folio(paper, n, side, "E'lonlar")}
       <div class="section-head"><span>E'lonlar</span></div>
       <div class="ads-grid">
-        <div class="ad big"><div class="ad-k">Diqqat!</div><div class="ad-h">Gazeta Do'konida<br>${PAPERS.length} xil gazeta</div><div>Har biri — bugungi eng so'nggi xabarlar bilan</div></div>
-        <div class="ad"><div class="ad-h">Obuna — bepul</div><div>Har safar ochganingizda yangi son tayyor</div></div>
-        <div class="ad inv"><div class="ad-h">Telefonda ham</div><div>Barmoq bilan varaqlang</div></div>
+        <div class="ad big"><div class="ad-ic">${icon("megaphone")}</div><div class="ad-k">Diqqat!</div><div class="ad-h">Gazeta Do'konida<br>${PAPERS.length} xil gazeta</div><div>Har biri — bugungi eng so'nggi xabarlar bilan</div></div>
+        <div class="ad"><div class="ad-ic">${icon("ticket")}</div><div class="ad-h">Obuna — bepul</div><div>Har safar ochganingizda yangi son tayyor</div></div>
+        <div class="ad inv"><div class="ad-ic">${icon("device-mobile")}</div><div class="ad-h">Telefonda ham</div><div>Barmoq bilan varaqlang</div></div>
         <div class="ad"><div class="ad-k">Javondan oling:</div>${others.map(p => `<div class="ad-row ${p.font}">${esc(p.name)}</div>`).join("")}</div>
-        <div class="ad"><div class="ad-h">Bosmaxona</div><div>Ushbu son ${timeStr(Date.now())} da bosishga topshirildi</div></div>
+        <div class="ad"><div class="ad-ic">${icon("printer")}</div><div class="ad-h">Bosmaxona</div><div>Ushbu son ${timeStr(Date.now())} da bosishga topshirildi</div></div>
+        <div class="ad contact-ad"><div class="ad-ic">${icon("telegram-logo")}</div><div class="ad-k">Reklama va hamkorlik</div><div class="ad-h">@x3_stone</div><div>pb8074485@gmail.com</div></div>
+        <div class="ad classifieds-ad"><div class="ad-k">Kichik e'lonlar</div>${CLASSIFIEDS.map(([k, t]) => `<p><b>${k}.</b> ${t}</p>`).join("")}</div>
       </div>
       ${fleuron}
     </div>`;
@@ -635,7 +697,9 @@ function backPage(paper, briefs, n, weather, rates) {
       <div class="box briefs">
         <div class="box-title">Bugun qisqacha</div>
         ${briefs.map(b => `<p class="brief" data-i="${reg(b)}"><b>${timeStr(b.date)}</b> ${esc(b.title)} <i>(${esc(b.source)})</i></p>`).join("")}
+        <div class="back-extras">${backExtras(n)}</div>
       </div>` : ""}
+      <div class="back-proverb">${icon("quotes")} «${esc(PROVERBS[issueNo(paper) % PROVERBS.length])}» <small>— xalq maqoli</small></div>
       <div class="colophon">
         <div class="np-name small-name ${paper.font}">${esc(paper.name)}</div>
         <div>Muassis: Gazeta Do'koni. Gazeta ochiq yangilik lentalari asosida avtomatik teriladi.</div>
@@ -649,6 +713,13 @@ function backPage(paper, briefs, n, weather, rates) {
 // Maqolalarni sahifalarga taqsimlash
 function buildPages(paper, items, compact, weather, rates) {
   ITEMS.length = 0;
+  ISSUE = {
+    count: items.length,
+    sources: new Set(items.map(i => i.source)).size,
+    usd: rates?.USD ? +rates.USD.Rate : null,
+    temp: weather?.current ? weather.current.temperature_2m : null,
+    wcode: weather?.current ? weather.current.weather_code : null,
+  };
   const pool = [...items];
   const take = (pred = () => true) => { const i = pool.findIndex(pred); return i < 0 ? null : pool.splice(i, 1)[0]; };
 
@@ -804,6 +875,27 @@ async function renderPaper(paper, startPage = 0) {
   });
   book.loadFromHTML(document.querySelectorAll("#book .page"));
   bookPaper = paper;
+
+  // Ustunlarga sig'magan (ko'rinmas 4-ustunga o'tgan) maqolalarni olib tashlaymiz —
+  // bo'shagan joyni ob-havo, kurs, e'lon kabi qutichalar to'ldiradi
+  const fitPage = p => {
+    const c = p.querySelector(".inner-cols");
+    if (!c || p.dataset.fit || !c.clientWidth) return;
+    for (let guard = 0; guard < 20; guard++) {
+      const cr = c.getBoundingClientRect();
+      const over = [...c.querySelectorAll(":scope > .story")].filter(st => st.getBoundingClientRect().left - cr.left >= cr.width - 2);
+      if (!over.length) break;
+      const last = over[over.length - 1];
+      if (last.previousElementSibling?.classList.contains("stars")) last.previousElementSibling.remove();
+      last.remove();
+    }
+    p.dataset.fit = "1";
+  };
+  const fitVisible = () => document.querySelectorAll("#book .page").forEach(p => { if (p.style.display !== "none" && getComputedStyle(p).display !== "none") fitPage(p); });
+  fitVisible(); setTimeout(fitVisible, 60); setTimeout(fitVisible, 400);
+  document.fonts?.ready.then(() => { document.querySelectorAll("#book .page").forEach(p => delete p.dataset.fit); fitVisible(); });
+  book.on("changeState", fitVisible);
+  book.on("flip", fitVisible);
 
   // StPageFlip "showCover" rejimida 1-va oxirgi sahifani qattiq (karton muqova) qilib qo'yadi.
   // Gazeta muqovasi ham oddiy yupqa qog'oz — barcha sahifalarni yumshoq (egiluvchan) qilamiz.

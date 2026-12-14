@@ -1587,3 +1587,97 @@ body:not(.reading) .storefront { background: radial-gradient(ellipse 60% 120% at
       repeating-linear-gradient(90deg, var(--paper) 0 32px, #1b1a18 32px 64px);
   }
 }
+
+/* ================= Ichki sahifalar — qo'shimcha detallar ================= */
+.inner-cols { overflow: hidden; }
+.section-head span i { font-size: .85em; vertical-align: -.08em; margin-right: .2em; }
+/* Bo'sh joyni to'ldiruvchi qutichalar (sig'magani ko'rinmas ustunga o'tib yashirinadi) */
+.filler {
+  break-inside: avoid; display: block;
+  border-top: 3px double var(--ink); border-bottom: 1px solid var(--ink);
+  padding: .8cqw 0 .9cqw; margin: .4cqw 0 1.2cqw; text-align: center;
+}
+.filler-k {
+  font: 500 1.25cqw var(--cond); letter-spacing: .18em; text-transform: uppercase;
+  margin-bottom: .4cqw; display: flex; align-items: center; justify-content: center; gap: .4cqw;
+}
+.filler small { display: block; font-size: .8em; font-style: italic; color: var(--ink-soft); margin-top: .3cqw; }
+.filler.proverb p { margin: 0; font: italic 700 2.05cqw/1.2 var(--italic); }
+.filler.proverb .filler-k i { font-size: 1.6cqw; }
+.filler.house-ad { border: 2px solid var(--ink); outline: 1px solid var(--ink); outline-offset: -.6cqw; padding: 1.3cqw 1cqw; }
+.filler.house-ad .ad-ic { font-size: 4cqw; line-height: 1; margin-bottom: .2cqw; }
+.filler.house-ad b { display: block; font: 400 2.9cqw/1 var(--banner); text-transform: uppercase; }
+.filler.numbers .num-row { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px dotted #777; padding: .15cqw 0; }
+.filler.numbers .num-row b { font: 400 2.6cqw var(--banner); }
+.filler.numbers .num-row span { font-size: .85em; font-style: italic; }
+.filler.mini-weather .mw { font-size: 3.4cqw; display: flex; align-items: center; justify-content: center; gap: .6cqw; }
+.filler.mini-weather .mw b { font: 400 4cqw var(--banner); }
+.filler.classifieds { text-align: left; }
+.filler.classifieds p, .classifieds-ad p { margin: 0 0 .3cqw; font-size: .88em; line-height: 1.25; text-align: left; }
+.filler.classifieds p b, .classifieds-ad p b { font-family: var(--cond); text-transform: uppercase; letter-spacing: .05em; }
+/* Bosh maqola yonidagi "Shu sahifada" */
+.on-page { margin-top: 1cqw; border-top: 2px solid var(--ink); padding-top: .5cqw; }
+.on-page .filler-k { justify-content: flex-start; }
+.on-page-row { font: 700 1.5cqw/1.25 var(--serif); padding: .25cqw 0; border-bottom: 1px dotted #888; cursor: zoom-in; }
+.on-page-row:hover { text-decoration: underline; }
+/* Sahifa pastidagi "davomi" yozuvi */
+.turn-note {
+  position: absolute; bottom: 1.1cqw; font: italic 1.25cqw var(--italic); color: var(--ink-soft);
+}
+.pg.right .turn-note { right: 4.2cqw; }
+.pg.left .turn-note { left: 4.2cqw; }
+/* E'lonlar sahifasi: ikonkalar va kichik e'lonlar */
+.ad .ad-ic { font-size: 4.6cqw; line-height: 1; margin-bottom: .3cqw; }
+.ad.big .ad-ic { font-size: 6cqw; }
+.ad.contact-ad .ad-h { font-size: 3.8cqw; text-transform: none; }
+.ad.classifieds-ad { justify-content: flex-start; text-align: left; font-size: 1.6cqw; }
+.ad.classifieds-ad .ad-k { text-align: center; border-bottom: 1px solid var(--ink); padding-bottom: .3cqw; margin-bottom: .5cqw; }
+/* Orqa sahifadagi maqol */
+.back-proverb {
+  text-align: center; font: italic 700 2.1cqw var(--italic); margin: .8cqw 0 .2cqw;
+  border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); padding: .6cqw 0;
+}
+.back-proverb small { font-weight: 400; font-size: .7em; }
+/* Ixcham (telefon) rejim */
+.compact-mode .filler-k { font-size: 2.1cqw; }
+.compact-mode .filler.proverb p { font-size: 3.4cqw; }
+.compact-mode .filler.house-ad b { font-size: 4.6cqw; }
+.compact-mode .filler.numbers .num-row b { font-size: 4cqw; }
+.compact-mode .on-page-row { font-size: 2.6cqw; }
+.compact-mode .turn-note { font-size: 2.1cqw; }
+.compact-mode .back-proverb { font-size: 3.2cqw; }
+/* Maqolalar haqiqiy gazetadek ustundan ustunga davom etadi (bo'sh joy qolmaydi) */
+.inner-cols .story { break-inside: auto; }
+.inner-cols .story h3, .inner-cols .story .byline { break-after: avoid-column; }
+.inner-cols .story .photo, .inner-cols .stars { break-inside: avoid-column; }
+.inner-cols .story p { orphans: 3; widows: 3; }
+.inner-cols .story h3 { break-inside: avoid-column; }
+/* Har sahifa pastidagi maqol tasmasi */
+.page-ribbon {
+  display: flex; align-items: center; justify-content: center; gap: 1.2cqw;
+  border-top: 3px double var(--ink); margin-top: .6cqw; padding: .55cqw 0 0;
+  font: italic 700 1.7cqw var(--italic); white-space: nowrap; overflow: hidden;
+}
+.page-ribbon i { font-size: 1.4cqw; font-style: normal; }
+.page-ribbon small { font: 400 1.2cqw var(--cond); letter-spacing: .14em; text-transform: uppercase; font-style: normal; }
+.compact-mode .page-ribbon { font-size: 2.8cqw; }
+.compact-mode .page-ribbon small { display: none; }
+.pg.inner:not(.ads):not(.back) { padding-bottom: 4.4cqw; }
+.filler.line {
+  border-top: 1px solid var(--ink); border-bottom: 0; margin: .2cqw 0 .5cqw; padding: .4cqw 0 .3cqw;
+  font: italic 1.45cqw/1.3 var(--italic); display: flex; align-items: center; justify-content: center; gap: .5cqw;
+}
+.filler.line b { font: 400 1.7cqw var(--banner); font-style: normal; }
+.filler.line i { font-size: 1.6cqw; }
+.compact-mode .filler.line { font-size: 2.4cqw; }
+.compact-mode .filler.line b { font-size: 2.8cqw; }
+/* Orqa sahifa: "Bugun qisqacha" ostidagi qutichalar */
+.briefs { display: flex; flex-direction: column; }
+.back-extras {
+  margin-top: auto; padding-top: 1cqw;
+  display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 2cqw; align-items: end;
+}
+.back-extras .filler { margin: 0; }
+.compact-mode .back-extras { grid-template-columns: 1fr; }
+.compact-mode .back-extras .numbers, .compact-mode .back-extras .classifieds { display: none; }
+.compact-mode .on-page { display: none; }
