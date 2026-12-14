@@ -70,7 +70,7 @@ const F = {
 
 // ---------- Gazetalar (javonlar bo'yicha) ----------
 const SHELVES = [
-  { title: "O'zbekiston", papers: [
+  { title: "O'zbekiston", icon: "map-pin", papers: [
     { id: "toshkent-tongi", name: "Toshkent Tongi",     font: "gothic", tag: "O'zbekiston yangiliklari",      price: 500,  feeds: ["kunuz", "daryo", "uza"] },
     { id: "kundalik-xabar", name: "Kundalik Xabarnoma", font: "roman",  tag: "Har kuni — rost so'z",           price: 700,  feeds: ["gazeta", "bbcuz", "spot"] },
     { id: "ovoz",           name: "Ovoz",               font: "gothic", tag: "Xalq ovozi — haq ovozi",         price: 400,  feeds: ["xabar", "gazetaoz", "sputnikuz"] },
@@ -78,24 +78,24 @@ const SHELVES = [
     { id: "vestnik",        name: "Toshkent Vestnik",   font: "gothic", tag: "Новости на русском языке",       price: 600,  feeds: ["podrobno", "gazetaru", "kunru"] },
     { id: "kechki-pochta",  name: "Kechki Pochta",      font: "roman",  tag: "Вечерние новости",               price: 600,  feeds: ["nuz", "bbcru", "meduza"] }
   ]},
-  { title: "Dunyo", papers: [
+  { title: "Dunyo", icon: "globe-hemisphere-east", papers: [
     { id: "jahon-sahifasi", name: "Jahon Sahifasi",     font: "roman",  tag: "Dunyo bir varaqda",              price: 900,  feeds: ["bbcworld", "aljaz", "guardian"] },
     { id: "xalqaro-kuryer", name: "Xalqaro Kuryer",     font: "gothic", tag: "World news in English",          price: 1000, feeds: ["nyt", "npr", "dw"] },
     { id: "dunyo-telegrafi",name: "Dunyo Telegrafi",    font: "roman",  tag: "Telegraf tezligida",             price: 900,  feeds: ["cnn", "sky", "abc"] },
     { id: "yevrosiyo",      name: "Yevrosiyo Sharhi",   font: "gothic", tag: "Yevropadan Osiyogacha",          price: 900,  feeds: ["france24", "euronews", "toi"] },
     { id: "iqtisod",        name: "Iqtisod Kuryeri",    font: "roman",  tag: "Bozor, pul va biznes",           price: 1100, feeds: ["bbcbiz", "cnbc", "mw"] }
   ]},
-  { title: "Fan va texnika", papers: [
+  { title: "Fan va texnika", icon: "atom", papers: [
     { id: "texno-varaq",    name: "Texno Varaq",        font: "roman",  tag: "Texnika va internet",            price: 800,  feeds: ["bbctech", "verge", "ars"] },
     { id: "raqamli-asr",    name: "Raqamli Asr",        font: "gothic", tag: "Gadjetlar va startaplar",        price: 800,  feeds: ["tc", "wired", "engadget"] },
     { id: "fan-olami",      name: "Fan Olami",          font: "gothic", tag: "Fan, koinot va tabiat",          price: 800,  feeds: ["bbcsci", "nasa", "sciday"] },
     { id: "koinot",         name: "Koinot Xabarnomasi", font: "roman",  tag: "Yulduzlar orasidan",             price: 700,  feeds: ["space", "newsci", "nature"] }
   ]},
-  { title: "Sport", papers: [
+  { title: "Sport", icon: "soccer-ball", papers: [
     { id: "sport",          name: "Sport Varag'i",      font: "roman",  tag: "Maydondan tezkor xabarlar",      price: 400,  feeds: ["sportsuz", "bbcsport", "espn"] },
     { id: "futbol",         name: "Futbol Tongi",       font: "gothic", tag: "To'p dumaloq — xabar tezkor",    price: 400,  feeds: ["skyfoot", "gfoot"] }
   ]},
-  { title: "Hayot va madaniyat", papers: [
+  { title: "Hayot va madaniyat", icon: "palette", papers: [
     { id: "sanat",          name: "San'at Sahifasi",    font: "gothic", tag: "Kino, musiqa, kitob",            price: 600,  feeds: ["bbcent", "variety", "gcult"] },
     { id: "salomatlik",     name: "Salomatlik",         font: "roman",  tag: "Sog' tanda — sog'lom aql",       price: 500,  feeds: ["bbchealth", "who"] },
     { id: "oyin-olami",     name: "O'yin Olami",        font: "roman",  tag: "Video o'yinlar dunyosi",         price: 500,  feeds: ["ign", "polygon"] },
@@ -297,10 +297,23 @@ function renderKiosk() {
         <span class="ticker-label">Tezkor!</span>
         <div class="ticker-track"><div class="ticker-move" id="ticker">Yangiliklar yetib kelmoqda…</div></div>
       </div>
-      <p class="shelf-intro">Javondan gazetani oling — u qo'lingizda kitobdek ochiladi</p>
-      ${SHELVES.map(shelf => `
-        <section class="shelf">
-          <h2 class="shelf-label"><span>${esc(shelf.title)}</span></h2>
+      <div class="counter">
+        <div class="counter-stats">
+          <span>${icon("newspaper-clipping")} <b>${PAPERS.length}</b> gazeta</span>
+          <span>${icon("broadcast")} <b>${Object.keys(F).length}</b> manba</span>
+          <span>${icon("arrows-clockwise")} har 5 daqiqada yangilanadi</span>
+        </div>
+        <label class="search">${icon("magnifying-glass")}<input id="kiosk-search" type="search" placeholder="Gazeta yoki mavzuni qidiring…" autocomplete="off"></label>
+        <nav class="chips" aria-label="Bo'limlar">
+          <button class="chip on" data-shelf="all">${icon("squares-four")} Hammasi</button>
+          ${SHELVES.map((s, k) => `<button class="chip" data-shelf="${k}">${icon(s.icon)} ${esc(s.title)}</button>`).join("")}
+        </nav>
+      </div>
+      <p class="shelf-intro">${icon("hand-grabbing")} Javondan gazetani oling — u qo'lingizda kitobdek ochiladi</p>
+      <p class="no-match" id="no-match" hidden>${icon("smiley-sad")} Bunday gazeta topilmadi</p>
+      ${SHELVES.map((shelf, k) => `
+        <section class="shelf" data-shelf="${k}">
+          <h2 class="shelf-label"><span>${icon(shelf.icon)} ${esc(shelf.title)}</span></h2>
           <div class="kiosk">
             ${shelf.papers.map(p => {
               const i = PAPERS.indexOf(p);
@@ -347,6 +360,30 @@ function renderKiosk() {
     fillCard(e.target, headlines);
   }), { rootMargin: "300px" });
   app.querySelectorAll(".paper-card").forEach(c => io.observe(c));
+
+  // Bo'lim tugmalari va qidiruv
+  let shelfSel = "all";
+  const applyFilter = () => {
+    const q = (document.getElementById("kiosk-search")?.value || "").trim().toLowerCase();
+    let shown = 0;
+    app.querySelectorAll(".shelf").forEach(sec => {
+      const okShelf = shelfSel === "all" || sec.dataset.shelf === shelfSel;
+      let any = 0;
+      sec.querySelectorAll(".paper-card").forEach(card => {
+        const p = PAPERS.find(x => x.id === card.dataset.id);
+        const hay = (p.name + " " + p.tag + " " + (card.dataset.top || "")).toLowerCase();
+        const ok = okShelf && (!q || hay.includes(q));
+        card.hidden = !ok; if (ok) any++;
+      });
+      sec.hidden = !any; shown += any;
+    });
+    document.getElementById("no-match").hidden = shown > 0;
+  };
+  app.querySelectorAll(".chip").forEach(b => b.onclick = () => {
+    app.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === b));
+    shelfSel = b.dataset.shelf; applyFilter();
+  });
+  document.getElementById("kiosk-search").oninput = applyFilter;
 }
 
 async function refreshKiosk() {
@@ -627,11 +664,21 @@ function buildPages(paper, items, compact, weather, rates) {
 // =============================================================
 // GAZETA — kitob
 // =============================================================
-let book = null, bookPaper = null, turnNext = null, turnPrev = null;
+let book = null, bookPaper = null, turnNext = null, turnPrev = null, turnTo = null, curReal = null, repaintBlanks = null;
 function destroyBook() {
   clearInterval(refreshTimer);
-  if (book) { try { book.destroy(); } catch {} book = null; bookPaper = null; turnNext = turnPrev = null; }
+  if (book) { try { book.destroy(); } catch {} book = null; bookPaper = null; turnNext = turnPrev = turnTo = curReal = null; }
 }
+// Stol fonlari — "palitra" tugmasi bilan almashtiriladi
+const BG_THEMES = [
+  { id: "walnut", name: "Yong'oq stol" },
+  { id: "cafe", name: "Kafe dasturxoni" },
+  { id: "leather", name: "Qora charm" },
+  { id: "marble", name: "Marmar" },
+  { id: "newsprint", name: "Gazetalar devori" },
+  { id: "night", name: "Tungi chiroq" },
+];
+const bgTheme = () => { const k = +localStorage.getItem("bg-theme"); return k >= 0 && k < BG_THEMES.length ? k : 0; };
 const isCompact = () => window.innerWidth < 600;                          // telefon: kattaroq harflar, kamroq maqola
 const isSingle = () => window.innerWidth / window.innerHeight < 1.15;     // tik ekran: bitta katta sahifa
 
@@ -639,7 +686,7 @@ async function renderPaper(paper, startPage = 0) {
   destroyBook();
   document.body.classList.add("reading");
   app.innerHTML = `
-    <div class="reader">
+    <div class="reader" data-bg="${BG_THEMES[bgTheme()].id}">
       <nav class="fb-bar" aria-label="Gazeta boshqaruvi">
         <button class="fb-btn" id="to-shop" title="Do'konga qaytish">${icon("storefront")}</button>
         <button class="fb-btn wide-only" id="first" title="Birinchi sahifa">${icon("arrow-line-left")}</button>
@@ -651,6 +698,7 @@ async function renderPaper(paper, startPage = 0) {
         <button class="fb-btn" id="zoom-btn" title="Kattalashtirish">${icon("magnifying-glass-plus")}</button>
         <button class="fb-btn" id="toc-btn" title="Mundarija">${icon("list-bullets")}</button>
         <button class="fb-btn" id="play-btn" title="Avtomatik varaqlash">${icon("play")}</button>
+        <button class="fb-btn" id="bg-btn" title="Fonni almashtirish">${icon("palette")}</button>
         <button class="fb-btn" id="sound-btn" title="Varaq ovozi">${icon(soundOn ? "speaker-high" : "speaker-slash")}</button>
         <button class="fb-btn wide-only" id="full-btn" title="To'liq ekran">${icon("corners-out")}</button>
       </nav>
@@ -670,6 +718,13 @@ async function renderPaper(paper, startPage = 0) {
     <div class="lupa" id="lupa" hidden></div>`;
   window.scrollTo(0, 0);
   document.getElementById("to-shop").onclick = () => { location.hash = ""; };
+  document.getElementById("bg-btn").onclick = () => {
+    const k = (bgTheme() + 1) % BG_THEMES.length;
+    localStorage.setItem("bg-theme", k);
+    document.querySelector(".reader").dataset.bg = BG_THEMES[k].id;
+    repaintBlanks?.();
+    toast(`Fon: ${BG_THEMES[k].name}`);
+  };
   document.getElementById("sound-btn").onclick = e => {
     soundOn = !soundOn;
     localStorage.setItem("sound", soundOn ? "on" : "off");
@@ -697,7 +752,13 @@ async function renderPaper(paper, startPage = 0) {
   const availH = window.innerHeight - 46 - (compact ? 34 : 40);
   const availW = stage.clientWidth - (compact ? 0 : 90);   // chetdagi strelkalarga joy
   const baseW = Math.floor(single ? Math.min(availW, availH * RATIO) : Math.min(availW, availH * RATIO * 2));
-  stage.innerHTML = `<div class="book-holder ${compact ? "compact-mode" : ""} ${single ? "single" : ""}" id="holder" style="width:${baseW}px"><div class="book" id="book">${pages.map((p, i) => `<div class="page" data-density="soft" data-n="${i}">${p}</div>`).join("")}</div></div>`;
+  // Landshaftda muqova oldidan va orqa sahifadan keyin "stol" sahifasi qo'yamiz:
+  // yolg'iz muqova varaqlanganda uning ostidan bo'sh stol ko'rinadi (avval oldingi sahifa ko'rinib qolardi)
+  const OFF = single ? 0 : 1, N = pages.length;
+  const blank = `<div class="page blank" data-density="soft" aria-hidden="true"></div>`;
+  stage.innerHTML = `<div class="book-holder ${compact ? "compact-mode" : ""} ${single ? "single" : ""}" id="holder" style="width:${baseW}px"><div class="book" id="book">${OFF ? blank : ""}${pages.map((p, i) => `<div class="page" data-density="soft" data-n="${i}">${p}</div>`).join("")}${OFF ? blank : ""}</div></div>`;
+  const toIdx = r => Math.max(0, Math.min(N - 1, r)) + OFF;
+  const toReal = i => Math.max(0, Math.min(N - 1, i - OFF));
 
   book = new St.PageFlip(document.getElementById("book"), {
     width: 528, height: 800,
@@ -706,7 +767,7 @@ async function renderPaper(paper, startPage = 0) {
     // tik ekranda kattalashtirilganda ham bitta sahifa qolishi uchun minWidth ni katta qo'yamiz
     minWidth: single ? Math.floor(baseW / 2) + 2 : 200,
     maxWidth: 2400, minHeight: 303, maxHeight: 3636,
-    showCover: true,
+    showCover: single,
     usePortrait: single,
     flippingTime: 1600,          // sekin va mayin, silliq varaqdek
     maxShadowOpacity: 0.55,
@@ -715,7 +776,7 @@ async function renderPaper(paper, startPage = 0) {
     disableFlipByClick: true,    // bosganda varaqlamasin — maqolani ochadi
     mobileScrollSupport: false,
     swipeDistance: 20,
-    startPage: Math.min(startPage, pages.length - 1)
+    startPage: toIdx(startPage)
   });
   book.loadFromHTML(document.querySelectorAll("#book .page"));
   bookPaper = paper;
@@ -742,17 +803,21 @@ async function renderPaper(paper, startPage = 0) {
   const stageEl = document.getElementById("stage");
   const ind = document.getElementById("page-ind");
   // Yopiq gazeta markazda turadi; ochilayotganda o'rtaga surilishi varaqlash BILAN BIR VAQTDA boshlanadi
+  const lastSpread = () => Math.floor((book.getPageCount() - 1) / 2);
   const syncCover = i => {
-    const total = book.getPageCount();
-    stageEl.classList.toggle("closed", !single && i === 0);
-    stageEl.classList.toggle("closed-back", !single && i === total - 1);
+    stageEl.classList.toggle("closed", !single && Math.floor(i / 2) === 0);
+    stageEl.classList.toggle("closed-back", !single && Math.floor(i / 2) === lastSpread());
+  };
+  // Hozir ko'rinib turgan haqiqiy sahifalar (0 dan)
+  const visibleReal = () => {
+    const i = book.getCurrentPageIndex();
+    if (single) return [toReal(i)];
+    const s = Math.floor(i / 2) * 2;
+    return [s, s + 1].map(x => x - OFF).filter(r => r >= 0 && r < N);
   };
   const updateInd = () => {
-    const i = book.getCurrentPageIndex(), total = book.getPageCount();
-    const orient = book.getOrientation?.();
-    ind.value = orient === "landscape" && i > 0 && i < total - 1
-      ? `${i + 1}-${Math.min(i + 2, total)}/${total}`
-      : `${i + 1}/${total}`;
+    const v = visibleReal();
+    ind.value = v.length > 1 ? `${v[0] + 1}-${v[1] + 1}/${N}` : `${v[0] + 1}/${N}`;
   };
   // Varaqlash yo'nalishi: qaysi yarmidan ushlangani yoki qaysi tugma bosilgani
   let flipDir = 1;
@@ -767,16 +832,44 @@ async function renderPaper(paper, startPage = 0) {
   const predict = () => {
     const i = book.getCurrentPageIndex(), total = book.getPageCount();
     if (single) return Math.max(0, Math.min(total - 1, i + flipDir));
-    if (flipDir > 0) return i === 0 ? 1 : Math.min(total - 1, i + 2);
-    return i <= 2 ? 0 : i - 2;
+    return Math.max(0, Math.min(lastSpread(), Math.floor(i / 2) + flipDir)) * 2;
   };
   syncCover(book.getCurrentPageIndex());
   updateInd();
   book.on("flip", e => {
     updateInd();
     syncCover(e.data);
-    history.replaceState(null, "", `#/${paper.id}/${e.data + 1}`);
+    history.replaceState(null, "", `#/${paper.id}/${visibleReal()[0] + 1}`);
   });
+  // "Stol" sahifalari orqa fonning aynan o'sha bo'lagini ko'rsatadi — ko'rinmas bo'ladi
+  const readerEl = document.querySelector(".reader");
+  const paintBlanks = () => {
+    const blanks = document.querySelectorAll("#book .page.blank");
+    if (!blanks.length || !readerEl) return;
+    const cs = getComputedStyle(readerEl), rr = readerEl.getBoundingClientRect();
+    const z = parseFloat(document.getElementById("holder")?.style.zoom) || 1;
+    const sizes = cs.backgroundSize.split(/,\s*/).map(t => t.split(/\s+/).map((v, k) =>
+      v.endsWith("%") ? (parseFloat(v) / 100 * (k ? rr.height : rr.width)) / z + "px" : v.endsWith("px") ? parseFloat(v) / z + "px" : v).join(" ")).join(", ");
+    blanks.forEach(b => {
+      const br = b.getBoundingClientRect();
+      const x = (rr.left - br.left) / z, y = (rr.top - br.top) / z;
+      b.style.backgroundImage = cs.backgroundImage;
+      b.style.backgroundColor = cs.backgroundColor;
+      b.style.backgroundRepeat = cs.backgroundRepeat;
+      b.style.backgroundSize = sizes;
+      b.style.backgroundPosition = sizes.split(", ").map(() => `${x}px ${y}px`).join(", ");
+    });
+  };
+  let flipState = "read", paintUntil = 0;
+  const paintLoop = () => {
+    paintBlanks();
+    if (book && (flipState !== "read" || performance.now() < paintUntil)) requestAnimationFrame(paintLoop);
+    else paintLoop.on = false;
+  };
+  const kickPaint = () => { paintUntil = performance.now() + 1900; if (!paintLoop.on) { paintLoop.on = true; requestAnimationFrame(paintLoop); } };
+  repaintBlanks = kickPaint;
+  kickPaint();
+  book.on("changeState", e => { flipState = e.data; kickPaint(); });
   book.on("changeState", e => {
     if (e.data === "flipping" || e.data === "user_fold") { rustleOnce(); syncCover(predict()); }
     if (e.data === "read") syncCover(book.getCurrentPageIndex()); // varaq qaytarib qo'yilsa
@@ -784,26 +877,31 @@ async function renderPaper(paper, startPage = 0) {
   const $ = id => document.getElementById(id);
   const goNext = () => { flipDir = 1; syncCover(predict()); book.flipNext("top"); };
   const goPrev = () => { flipDir = -1; syncCover(predict()); book.flipPrev("top"); };
-  const goTo = n => { flipDir = n > book.getCurrentPageIndex() ? 1 : -1; syncCover(n); book.flip(n, "top"); };
-  turnNext = goNext; turnPrev = goPrev;
+  // n — haqiqiy sahifa (0 dan)
+  const goTo = r => {
+    const n = toIdx(r);
+    if (visibleReal().includes(Math.max(0, Math.min(N - 1, r)))) return;
+    flipDir = n > book.getCurrentPageIndex() ? 1 : -1; syncCover(n); book.flip(n, "top");
+  };
+  turnNext = goNext; turnPrev = goPrev; turnTo = goTo; curReal = () => visibleReal()[0];
   $("prev").onclick = $("prev-bar").onclick = goPrev;
   $("next").onclick = $("next-bar").onclick = goNext;
   $("first").onclick = () => goTo(0);
-  $("last").onclick = () => goTo(book.getPageCount() - 1);
+  $("last").onclick = () => goTo(N - 1);
 
   // Sahifa raqamini yozib o'tish
   ind.onfocus = () => ind.select();
   ind.onkeydown = e => { if (e.key === "Enter") ind.blur(); e.stopPropagation(); };
   ind.onchange = ind.onblur = () => {
     const n = parseInt(ind.value, 10);
-    if (n >= 1 && n <= book.getPageCount() && n - 1 !== book.getCurrentPageIndex()) goTo(n - 1);
+    if (n >= 1 && n <= N && !visibleReal().includes(n - 1)) goTo(n - 1);
     else updateInd();
   };
 
   // Mundarija
   const toc = $("toc");
   toc.innerHTML = `<div class="toc-head">Mundarija <button class="fb-btn" id="toc-close" aria-label="Yopish">${icon("x")}</button></div>` +
-    [...document.querySelectorAll("#book .page")].map((pg, i) => {
+    [...document.querySelectorAll("#book .page:not(.blank)")].map((pg, i) => {
       const title = pg.querySelector(".banner")?.textContent || pg.querySelector(".section-head span")?.textContent || "";
       const sec = i === 0 ? "Muqova" : pg.querySelector(".section-head span")?.textContent || "";
       return `<button class="toc-row" data-p="${i}"><b>${i + 1}</b><span><small>${esc(sec)}</small>${esc(trim(title, 80))}</span></button>`;
@@ -823,14 +921,16 @@ async function renderPaper(paper, startPage = 0) {
     $("play-btn").innerHTML = icon("pause");
     playT = setInterval(() => {
       if (!book || bookPaper !== paper) return stopPlay();
-      if (book.getCurrentPageIndex() >= book.getPageCount() - (single ? 1 : 2)) goTo(0);
+      if (visibleReal().includes(N - 1)) goTo(0);
       else goNext();
     }, 6000);
   };
 
   // Kattalashtirish (gazetani yuzga yaqinlashtirgandek)
   let zoom = 1;
+  $("stage").addEventListener("scroll", () => repaintBlanks?.(), { passive: true });
   $("zoom-btn").onclick = () => {
+    setTimeout(() => repaintBlanks?.(), 0);
     zoom = zoom === 1 ? 1.6 : zoom === 1.6 ? 2.2 : 1;
     const holder = $("holder"), st = $("stage");
     st.classList.toggle("zoomed", zoom > 1);
@@ -846,7 +946,7 @@ async function renderPaper(paper, startPage = 0) {
   // To'liq ekran
   $("full-btn").onclick = () => {
     if (document.fullscreenElement) document.exitFullscreen();
-    else document.documentElement.requestFullscreen?.().then(() => setTimeout(() => renderPaper(paper, book?.getCurrentPageIndex() || 0), 300));
+    else document.documentElement.requestFullscreen?.().then(() => setTimeout(() => renderPaper(paper, curReal?.() || 0), 300));
   };
 
   // Yangi xabarlar chiqqanini kuzatamiz — o'qishni buzmasdan "yangi son" taklif qilamiz
@@ -910,7 +1010,7 @@ function route() {
   const paper = PAPERS.find(p => p.id === id);
   if (!paper) return renderKiosk();
   const n = Math.max(0, (parseInt(page, 10) || 1) - 1);
-  if (book && bookPaper === paper) { if (book.getCurrentPageIndex() !== n) book.flip(n, "top"); return; }
+  if (book && bookPaper === paper) { turnTo?.(n); return; }
   renderPaper(paper, n);
 }
 
@@ -930,7 +1030,7 @@ window.addEventListener("resize", () => {
   resizeT = setTimeout(() => {
     const size = `${window.innerWidth}x${window.innerHeight}`;
     if (book && bookPaper && size !== lastSize && !document.getElementById("stage")?.classList.contains("zoomed")) {
-      renderPaper(bookPaper, book.getCurrentPageIndex());
+      renderPaper(bookPaper, curReal?.() || 0);
     }
     lastSize = size;
   }, 350);
@@ -946,6 +1046,88 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible") return;
   if (!book && app.querySelector(".kiosk")) refreshKiosk();
 });
+
+
+// =============================================================
+// MUALLIF BILAN ALOQA
+// =============================================================
+const AUTHOR = {
+  telegram: "x3_stone",
+  email: "pb8074485@gmail.com",
+  phone: "+998932838133",
+  phoneText: "+998 93 283 81 33",
+};
+const CONTACTS = [
+  { icon: "telegram-logo", label: "Telegram", value: "@" + AUTHOR.telegram, href: `https://t.me/${AUTHOR.telegram}`, cls: "tg" },
+  { icon: "envelope-simple", label: "Gmail", value: AUTHOR.email, href: `mailto:${AUTHOR.email}?subject=${encodeURIComponent("Gazeta Do'koni")}`, cls: "mail" },
+  { icon: "phone-call", label: "Telefon", value: AUTHOR.phoneText, href: `tel:${AUTHOR.phone}`, cls: "tel" },
+];
+
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 2800);
+}
+
+function renderContacts() {
+  document.querySelectorAll("[data-contact-links]").forEach(box => {
+    box.innerHTML = CONTACTS.map(c => `
+      <div class="contact-row ${c.cls}">
+        <a class="contact-link" href="${c.href}" target="_blank" rel="noopener">
+          <span class="contact-ic"><i class="ph-fill ph-${c.icon}"></i></span>
+          <span class="contact-txt"><small>${c.label}</small><b>${esc(c.value)}</b></span>
+        </a>
+        <button class="copy-btn" data-copy="${esc(c.value)}" title="Nusxalash" aria-label="${c.label}ni nusxalash"><i class="ph-bold ph-copy"></i></button>
+      </div>`).join("");
+  });
+  document.querySelectorAll("[data-contact-form]").forEach(box => {
+    box.innerHTML = `
+      <form class="contact-form">
+        <input name="name" required maxlength="60" placeholder="Ismingiz" autocomplete="name">
+        <textarea name="msg" required maxlength="1500" rows="3" placeholder="Xabaringiz — taklif, savol yoki hamkorlik…"></textarea>
+        <div class="send-row">
+          <button type="submit" class="send-btn tg" data-via="tg"><i class="ph-fill ph-telegram-logo"></i> Telegramda yuborish</button>
+          <button type="submit" class="send-btn mail" data-via="mail"><i class="ph-fill ph-envelope-simple"></i> Gmailga yuborish</button>
+        </div>
+        <p class="form-note"><i class="ph-bold ph-info"></i> Telegram tanlansa, xabar nusxalanadi va muallif chati ochiladi — joylab yuboring.</p>
+      </form>`;
+  });
+}
+
+document.addEventListener("click", async e => {
+  const cp = e.target.closest(".copy-btn");
+  if (cp) {
+    try { await navigator.clipboard.writeText(cp.dataset.copy); toast("Nusxalandi: " + cp.dataset.copy); }
+    catch { toast(cp.dataset.copy); }
+    return;
+  }
+  if (e.target.closest("#contact-fab")) { document.getElementById("contact-modal").hidden = false; return; }
+  if (e.target.closest("#contact-close") || e.target.id === "contact-modal") document.getElementById("contact-modal").hidden = true;
+});
+
+document.addEventListener("submit", async e => {
+  const f = e.target.closest(".contact-form");
+  if (!f) return;
+  e.preventDefault();
+  const via = e.submitter?.dataset.via || "tg";
+  const name = f.elements.name.value.trim(), msg = f.elements.msg.value.trim();
+  const text = `Gazeta Do'koni saytidan xabar\nIsm: ${name}\n\n${msg}`;
+  if (via === "mail") {
+    location.href = `mailto:${AUTHOR.email}?subject=${encodeURIComponent("Gazeta Do'koni — " + name)}&body=${encodeURIComponent(text)}`;
+    toast("Pochta dasturi ochilmoqda…");
+  } else {
+    try { await navigator.clipboard.writeText(text); } catch {}
+    window.open(`https://t.me/${AUTHOR.telegram}`, "_blank", "noopener");
+    toast("Xabar nusxalandi — Telegram chatiga joylab yuboring");
+  }
+  f.reset();
+});
+document.addEventListener("keydown", e => {
+  const m = document.getElementById("contact-modal");
+  if (e.key === "Escape" && m && !m.hidden) m.hidden = true;
+});
+document.getElementById("year").textContent = new Date().getFullYear();
+renderContacts();
 
 window.addEventListener("hashchange", route);
 route();

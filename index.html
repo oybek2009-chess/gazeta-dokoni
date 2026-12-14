@@ -3,31 +3,83 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#262523">
-  <meta name="description" content="Eski gazeta uslubidagi tezkor yangiliklar: 22 ta gazeta, 50 dan ortiq manba, kitobdek varaqlanadi.">
+  <meta name="theme-color" content="#1b1a18">
+  <meta name="author" content="@x3_stone">
+  <meta name="description" content="Gazeta Do'koni — eski gazeta uslubidagi tezkor yangiliklar: 22 ta gazeta, 50 dan ortiq manba, kitobdek varaqlanadi.">
+  <meta name="copyright" content="© 2026 Gazeta Do'koni. Muallif: @x3_stone">
   <title>Gazeta Do'koni — Tezkor Yangiliklar</title>
   <link rel="icon" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/core@2.1.1/assets/fill/newspaper-fill.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Playfair+Display:ital,wght@0,700;0,900;1,400;1,700;1,900&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Anton&family=Oswald:wght@500;700&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-  <!-- Ikonkalar: Phosphor Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Playfair+Display:ital,wght@0,700;0,900;1,400;1,700;1,900&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Anton&family=Oswald:wght@500;700&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=Special+Elite&display=swap" rel="stylesheet">
+  <!-- Ikonkalar: Phosphor Icons (internetdan) -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/bold/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="shop-sign">
-    <div class="sign-top">Est. 2026 &nbsp;•&nbsp; Toshkent</div>
-    <h1 class="sign-title">Gazeta Do'koni</h1>
-    <div class="sign-sub">Eng so'nggi xabarlar — har kuni, har soatda</div>
+  <header class="storefront">
+    <div class="lamps" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="marquee-sign">
+      <div class="sign-top"><i class="ph-fill ph-star-four"></i> Est. 2026 · Toshkent <i class="ph-fill ph-star-four"></i></div>
+      <h1 class="sign-title">Gazeta Do'koni</h1>
+      <div class="sign-sub">Eng so'nggi xabarlar — har kuni, har soatda</div>
+    </div>
     <div class="sign-date" id="today"></div>
   </header>
 
   <main id="app"></main>
 
-  <footer class="shop-footer">
-    Yangiliklar 50 dan ortiq ochiq manbadan (kun.uz, daryo.uz, UzA, gazeta.uz, spot.uz, BBC, CNN, Al Jazeera, The Guardian, NYT, NPR, DW, France 24, NASA va boshqalar) olinadi va o'zi yangilanib turadi.
-    Ob-havo — open-meteo.com, valyuta kurslari — O'zbekiston Markaziy banki. Ikonkalar — Phosphor Icons.
+  <!-- ============ FOOTER ============ -->
+  <footer class="site-footer" id="contact">
+    <div class="foot-paper">
+      <div class="foot-top">
+        <span>Gazeta Do'koni nashriyoti</span>
+        <span class="foot-name">Gazeta Do'koni</span>
+        <span>Muallif bilan aloqa</span>
+      </div>
+
+      <div class="foot-grid">
+        <section class="foot-col">
+          <h3><i class="ph-fill ph-newspaper"></i> Sayt haqida</h3>
+          <p>Eski gazeta uslubidagi tezkor yangiliklar do'koni. 22 ta gazeta, 50 dan ortiq ochiq manba. Har bir gazeta kitobdek qo'lda varaqlanadi va yangi xabarlar chiqishi bilan o'zi yangilanadi.</p>
+          <p class="foot-small">Manbalar: kun.uz, daryo.uz, UzA, gazeta.uz, spot.uz, BBC, CNN, Al Jazeera, The Guardian, NYT, NASA va boshqalar. Ob-havo — open-meteo.com, valyuta kursi — O'zbekiston Markaziy banki.</p>
+        </section>
+
+        <section class="foot-col">
+          <h3><i class="ph-fill ph-address-book"></i> Bog'lanish</h3>
+          <div class="contact-links" data-contact-links></div>
+        </section>
+
+        <section class="foot-col">
+          <h3><i class="ph-fill ph-chats-circle"></i> Muallifga yozing</h3>
+          <div data-contact-form></div>
+        </section>
+      </div>
+
+      <div class="foot-bottom">
+        <div>© <span id="year">2026</span> <b>Gazeta Do'koni</b>. Barcha huquqlar himoyalangan.</div>
+        <div>Sayt muallifi va dizayneri: <a href="https://t.me/x3_stone" target="_blank" rel="noopener">@x3_stone</a>. Saytning dizayni va kodini muallif ruxsatisiz nusxalash taqiqlanadi.</div>
+        <div class="foot-small">Yangiliklar matni va suratlariga bo'lgan huquqlar ularning asl manbalariga tegishli; har bir xabar manbasiga havola bilan berilgan. Ikonkalar — Phosphor Icons, varaqlash — StPageFlip.</div>
+      </div>
+    </div>
   </footer>
+
+  <!-- Muallif bilan bog'lanish tugmasi va oynasi -->
+  <button class="contact-fab" id="contact-fab" aria-label="Muallif bilan bog'lanish">
+    <i class="ph-fill ph-chat-circle-text"></i><span>Muallifga yozish</span>
+  </button>
+  <div class="contact-modal" id="contact-modal" hidden>
+    <div class="contact-sheet" role="dialog" aria-modal="true" aria-labelledby="contact-title">
+      <button class="lupa-close" id="contact-close" aria-label="Yopish"><i class="ph-bold ph-x"></i></button>
+      <div class="extra-box">Extra</div>
+      <h2 id="contact-title">Muallif bilan bog'lanish</h2>
+      <p class="contact-lead">Taklif, savol yoki hamkorlik bo'yicha yozing — tez javob beraman.</p>
+      <div class="contact-links" data-contact-links></div>
+      <div data-contact-form></div>
+    </div>
+  </div>
+  <div class="toast" id="toast" hidden></div>
 
   <!-- Sahifa varaqlash: StPageFlip -->
   <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
