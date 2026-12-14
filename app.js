@@ -937,6 +937,7 @@ async function renderPaper(paper, startPage = 0) {
         <button class="fb-btn" id="toc-btn" title="Mundarija">${icon("list-bullets")}</button>
         <button class="fb-btn" id="play-btn" title="Avtomatik varaqlash">${icon("play")}</button>
         <button class="fb-btn" id="bg-btn" title="Fonni almashtirish">${icon("palette")}</button>
+        <button class="fb-btn" id="print-btn" title="Chop etish yoki PDF saqlash (Ctrl+P)">${icon("printer")}</button>
         <button class="fb-btn" id="sound-btn" title="Varaq ovozi">${icon(soundOn ? "speaker-high" : "speaker-slash")}</button>
         <button class="fb-btn wide-only" id="full-btn" title="To'liq ekran">${icon("corners-out")}</button>
       </nav>
@@ -963,6 +964,7 @@ async function renderPaper(paper, startPage = 0) {
     repaintBlanks?.();
     toast(`Fon: ${BG_THEMES[k].name}`);
   };
+  document.getElementById("print-btn").onclick = () => printPaper();
   document.getElementById("sound-btn").onclick = e => {
     soundOn = !soundOn;
     localStorage.setItem("sound", soundOn ? "on" : "off");
@@ -1281,7 +1283,39 @@ function route() {
   renderPaper(paper, n);
 }
 
+// ---- Chop etish: varaqlash effektisiz, har sahifa alohida A4 varaqda ----
+function buildPrintRoot() {
+  document.getElementById("print-root")?.remove();
+  const pages = [...document.querySelectorAll("#book .page:not(.blank)")].sort((a, b) => a.dataset.n - b.dataset.n);
+  if (!pages.length) return null;
+  const root = document.createElement("div");
+  root.id = "print-root";
+  if (document.getElementById("holder")?.classList.contains("compact-mode")) root.className = "compact-mode";
+  root.innerHTML = pages.map(p => `<div class="print-sheet">${p.innerHTML}</div>`).join("");
+  root.querySelectorAll(".solved").forEach(el => el.classList.remove("solved"));   // Sudoku bo'sh chiqadi
+  root.querySelectorAll("img").forEach(img => { img.loading = "eager"; });
+  document.body.appendChild(root);
+  return root;
+}
+async function printPaper() {
+  const root = buildPrintRoot();
+  if (!root) return;
+  toast("Chop etishga tayyorlanmoqda…");
+  // rasmlar yuklanib bo'lishini kutamiz (ko'pi bilan 4 soniya)
+  await Promise.race([
+    Promise.all([...root.querySelectorAll("img")].map(img => img.decode().catch(() => {}))),
+    new Promise(r => setTimeout(r, 4000)),
+  ]);
+  printing = true;
+  window.print();
+}
+let printing = false;
+// Brauzer menyusidan yoki Ctrl+P orqali chop etilganda ham ishlaydi
+window.addEventListener("beforeprint", () => { if (!printing && book) buildPrintRoot(); });
+window.addEventListener("afterprint", () => { printing = false; document.getElementById("print-root")?.remove(); });
+
 document.addEventListener("keydown", e => {
+  if (book && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "p") { e.preventDefault(); printPaper(); return; }
   const l = document.getElementById("lupa");
   if (e.key === "Escape" && l && !l.hidden) { l.hidden = true; return; }
   if (!book) return;

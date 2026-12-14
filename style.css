@@ -1946,3 +1946,24 @@ body.night .open-sign { box-shadow: 0 0 14px rgba(255, 240, 200, .8), 0 0 2px #f
 .compact-mode .back-grid .box:first-child > .small { display: none; }
 .compact-mode .back-grid .tbl { margin: .3cqw 0; }
 .compact-mode .back-grid .box > .small { display: none; }
+
+/* ================= Chop etish (A4) ================= */
+#print-root { display: none; }
+@media print {
+  @page { size: A4 portrait; margin: 8mm; }
+  html, body { background: #fff !important; min-height: 0 !important; }
+  body > *:not(#print-root) { display: none !important; }
+  body::before, body::after { display: none !important; }
+  #print-root { display: block; }
+  .print-sheet {
+    container-type: size; position: relative; overflow: hidden;
+    width: 184mm; height: 279mm; margin: 0 auto;
+    break-after: page; page-break-after: always; break-inside: avoid;
+    background: #fff; color: #000;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .print-sheet:last-child { break-after: auto; page-break-after: auto; }
+  .print-sheet .pg { box-shadow: none !important; background: #fff !important; }
+  .print-sheet .pg::before, .print-sheet .pg::after, .print-sheet .crease { display: none !important; }
+  .print-sheet a { color: inherit; text-decoration: none; }
+}
