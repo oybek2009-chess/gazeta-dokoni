@@ -1,14 +1,12 @@
 # Gazeta Do'koni 📰
 
-Eski gazeta uslubidagi (oq-qora) tezkor yangiliklar sayti. Bosh sahifada gazeta do'koni — javonda turli nomli gazetalar. Har bir gazeta ichida ochiq RSS manbalaridan olingan eng so'nggi yangiliklar chiqadi.
+Eski "EXTRA" gazetalari uslubidagi oq-qora tezkor yangiliklar sayti.
 
-- Toshkent Tongi — kun.uz
-- Kundalik Xabarnoma — daryo.uz
-- Jahon Sahifasi — BBC O'zbek
-- Oyna — gazeta.uz
-- Xalqaro Kuryer — BBC News
-- Texno Varaq — BBC Technology
+- Bosh sahifa — gazeta do'koni: javonda 8 ta har xil nomli gazeta va tezkor sarlavhalar lentasi.
+- Gazeta ichi — katta "banner" sarlavha, tor zich ustunlar, oq-qora rastrli suratlar, "Bugun qisqacha" va "Ichkarida" bloklari, sahifalarga bo'lingan (← → tugmalari bilan varaqlanadi).
+- Yangiliklar 20 dan ortiq ochiq RSS manbadan olinadi: kun.uz, daryo.uz, UzA, gazeta.uz, podrobno.uz, BBC, Al Jazeera, The Guardian, NYT, NPR, DW, The Verge, Ars Technica, ESPN, NASA, ScienceDaily.
+- Telefon va planshetga moslashgan.
 
-Gazeta nomlari to'qima, yangiliklar esa asl manbaga havola bilan ko'rsatiladi.
+Gazeta nomlari to'qima, har bir xabar asl manbasiga havola bilan ko'rsatiladi.
 
-Oddiy statik sayt: `index.html`, `style.css`, `app.js`. GitHub Pages orqali ishlaydi.
+Oddiy statik sayt: `index.html`, `style.css`, `app.js` — GitHub Pages orqali ishlaydi.
