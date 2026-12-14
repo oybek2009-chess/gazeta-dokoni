@@ -755,7 +755,7 @@ async function renderPaper(paper, startPage = 0) {
   // Landshaftda muqova oldidan va orqa sahifadan keyin "stol" sahifasi qo'yamiz:
   // yolg'iz muqova varaqlanganda uning ostidan bo'sh stol ko'rinadi (avval oldingi sahifa ko'rinib qolardi)
   const OFF = single ? 0 : 1, N = pages.length;
-  const blank = `<div class="page blank" data-density="soft" aria-hidden="true"></div>`;
+  const blank = `<div class="page blank" data-density="soft" aria-hidden="true"><div class="blank-fill"></div></div>`;
   stage.innerHTML = `<div class="book-holder ${compact ? "compact-mode" : ""} ${single ? "single" : ""}" id="holder" style="width:${baseW}px"><div class="book" id="book">${OFF ? blank : ""}${pages.map((p, i) => `<div class="page" data-density="soft" data-n="${i}">${p}</div>`).join("")}${OFF ? blank : ""}</div></div>`;
   const toIdx = r => Math.max(0, Math.min(N - 1, r)) + OFF;
   const toReal = i => Math.max(0, Math.min(N - 1, i - OFF));
@@ -844,7 +844,7 @@ async function renderPaper(paper, startPage = 0) {
   // "Stol" sahifalari orqa fonning aynan o'sha bo'lagini ko'rsatadi — ko'rinmas bo'ladi
   const readerEl = document.querySelector(".reader");
   const paintBlanks = () => {
-    const blanks = document.querySelectorAll("#book .page.blank");
+    const blanks = document.querySelectorAll("#book .blank-fill");
     if (!blanks.length || !readerEl) return;
     const cs = getComputedStyle(readerEl), rr = readerEl.getBoundingClientRect();
     const z = parseFloat(document.getElementById("holder")?.style.zoom) || 1;
@@ -861,9 +861,13 @@ async function renderPaper(paper, startPage = 0) {
     });
   };
   let flipState = "read", paintUntil = 0;
+  // Tinch holatda "stol" sahifasi shaffof (fon o'zi ko'rinadi, chok bo'lmaydi);
+  // varaq qimirlaganda esa har kadrda aniq joyiga moslab bo'yaladi
   const paintLoop = () => {
-    paintBlanks();
-    if (book && (flipState !== "read" || performance.now() < paintUntil)) requestAnimationFrame(paintLoop);
+    const active = book && (flipState !== "read" || performance.now() < paintUntil);
+    if (active) paintBlanks();
+    document.getElementById("book")?.classList.toggle("moving", !!active && flipState !== "read");
+    if (active) requestAnimationFrame(paintLoop);
     else paintLoop.on = false;
   };
   const kickPaint = () => { paintUntil = performance.now() + 1900; if (!paintLoop.on) { paintLoop.on = true; requestAnimationFrame(paintLoop); } };
@@ -871,7 +875,9 @@ async function renderPaper(paper, startPage = 0) {
   kickPaint();
   book.on("changeState", e => { flipState = e.data; kickPaint(); });
   book.on("changeState", e => {
-    if (e.data === "flipping" || e.data === "user_fold") { rustleOnce(); syncCover(predict()); }
+    // gazeta faqat varaq rostdan ag'darila boshlaganda suriladi (burchakni ushlab turganda emas)
+    if (e.data === "flipping") { rustleOnce(); syncCover(predict()); }
+    if (e.data === "user_fold") rustleOnce();
     if (e.data === "read") syncCover(book.getCurrentPageIndex()); // varaq qaytarib qo'yilsa
   });
   const $ = id => document.getElementById(id);

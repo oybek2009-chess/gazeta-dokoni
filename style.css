@@ -717,7 +717,7 @@ body.reading .storefront, body.reading .site-footer, body.reading .contact-fab {
 }
 .pg > * { flex: none; }
 /* Qog'oz chetining sarg'ayishi */
-.pg::before {
+.pg:not(.back)::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -1353,3 +1353,37 @@ body.reading .storefront, body.reading .site-footer, body.reading .contact-fab {
   .contact-fab { padding: 6px; }
   .send-row { grid-template-columns: 1fr; }
 }
+
+/* "Stol" sahifalari: qog'oz emas — tinch holatda shaffof, varaqlanayotganda fon bo'lagi */
+.book .page.blank { background: none !important; box-shadow: none !important; }
+.blank-fill { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.book.moving .blank-fill { opacity: 1; }
+
+/* ================= Qo'shimcha detallar ================= */
+/* Eskilik dog'lari (foxing) va chetlarning sarg'ayishi */
+.pg:not(.back)::before {
+  background:
+    radial-gradient(circle at 12% 88%, rgba(130, 95, 40, .10) 0 .5cqw, transparent .9cqw),
+    radial-gradient(circle at 91% 63%, rgba(130, 95, 40, .08) 0 .35cqw, transparent .7cqw),
+    radial-gradient(circle at 7% 22%, rgba(130, 95, 40, .07) 0 .3cqw, transparent .6cqw),
+    radial-gradient(ellipse 30% 18% at 100% 100%, rgba(150, 120, 60, .12), transparent),
+    radial-gradient(ellipse 26% 16% at 0% 0%, rgba(150, 120, 60, .10), transparent);
+}
+/* Muqovadagi qiya g'ijim izi */
+.pg.front::before {
+  background:
+    linear-gradient(118deg, transparent 47.6%, rgba(0, 0, 0, .045) 48.6%, rgba(255, 255, 255, .32) 49.3%, rgba(0, 0, 0, .03) 50.4%, transparent 51.5%),
+    radial-gradient(circle at 12% 88%, rgba(130, 95, 40, .10) 0 .5cqw, transparent .9cqw),
+    radial-gradient(ellipse 30% 18% at 100% 100%, rgba(150, 120, 60, .12), transparent);
+}
+/* Bosmaxona belgisi (registratsiya nishoni) pastki chetda */
+.page:not(.blank) .pg {
+  --reg: radial-gradient(circle, transparent .42cqw, rgba(0, 0, 0, .45) .46cqw .56cqw, transparent .6cqw);
+}
+/* Tashqi chetda sahifalar taxlami + bosmaxona belgisi */
+.pg.left  { background-image: var(--reg), linear-gradient(90deg, rgba(0, 0, 0, .16), transparent .55cqw), repeating-linear-gradient(90deg, rgba(60, 45, 20, .13) 0 .1cqw, transparent .1cqw .38cqw); background-size: 1.6cqw 1.6cqw, 100% 100%, 1.5cqw 100%; background-position: 50% calc(100% - .5cqw), 0 0, 0 0; background-repeat: no-repeat; }
+.pg.right, .pg.front { background-image: var(--reg), linear-gradient(270deg, rgba(0, 0, 0, .16), transparent .55cqw), repeating-linear-gradient(270deg, rgba(60, 45, 20, .13) 0 .1cqw, transparent .1cqw .38cqw); background-size: 1.6cqw 1.6cqw, 100% 100%, 1.5cqw 100%; background-position: 50% calc(100% - .5cqw), 0 0, 100% 0; background-repeat: no-repeat; }
+/* Sarlavhalarda bosma siyohning ozgina yoyilishi */
+.pg .banner, .pg .np-name { text-shadow: 0 0 .06cqw rgba(22, 21, 19, .55); }
+/* Suratlarda gazeta qog'oziga singgan siyoh */
+.pg .photo img { filter: grayscale(1) contrast(1.15) brightness(1.02); }
