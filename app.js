@@ -682,17 +682,6 @@ function fillerBoxes(n, compact) {
   return out.join("");
 }
 
-function backExtras(n) {
-  const ad = HOUSE_ADS[(n + 1) % HOUSE_ADS.length];
-  return [
-    ISSUE.count ? `<aside class="filler numbers"><div class="filler-k">${icon("hash")} Son raqamlarda</div>
-      <div class="num-row"><b>${ISSUE.count}</b><span>ta xabar</span></div>
-      <div class="num-row"><b>${ISSUE.sources}</b><span>ta manba</span></div>
-      ${ISSUE.usd ? `<div class="num-row"><b>${money(ISSUE.usd)}</b><span>so'm = $1</span></div>` : ""}</aside>` : "",
-    `<aside class="filler house-ad"><div class="ad-ic">${icon(ad.icon)}</div><div class="filler-k">${esc(ad.k)}</div><b>${esc(ad.h())}</b><small>${esc(ad.t)}</small></aside>`,
-    `<aside class="filler classifieds"><div class="filler-k">${icon("megaphone-simple")} Kichik e'lonlar</div>${CLASSIFIEDS.slice(0, 4).map(([k, t]) => `<p><b>${k}.</b> ${t}</p>`).join("")}</aside>`,
-  ].join("");
-}
 
 const SECTIONS = ["Voqealar", "Jamiyat", "Mintaqa", "Turli xabarlar", "Dunyo", "Kun mavzusi", "Sharh", "Xronika", "Tafsilotlar", "So'nggi xabarlar"];
 function innerPage(paper, list, n, compact) {
@@ -741,6 +730,57 @@ function adsPage(paper, n) {
 }
 
 // ---- Orqa muqova: ma'lumotnoma ----
+// ---- Orqa sahifa: dam olish burchagi ----
+const AFANDI = [
+  "Afandining eshagi yo'qolibdi. U tinmay «Shukr, shukr!» der emish. «Nimaga shukr qilasiz?» deb so'rashibdi. «Yaxshiyamki, ustida o'zim yo'q ekanman, bo'lmasa men ham yo'qolardim», — debdi Afandi.",
+  "Qo'shnisi Afandidan eshagini so'rabdi. «Eshak uyda yo'q», — debdi Afandi. Shu payt og'ilda eshak hangrab yuboribdi. «Ana, eshak uyda-ku!» — «Ajab odamsiz, oq soqolli menga ishonmay, eshakka ishonasizmi?»",
+  "Afandidan so'rashibdi: «Quyosh foydaliroqmi yo oy?» — «Albatta oy, — debdi Afandi. — Quyosh kunduzi, baribir yorug' paytda chiqadi. Oy esa qorong'ida yo'l ko'rsatadi».",
+  "Afandi qo'shnisidan qozon olib, ichiga kichkina qozoncha solib qaytaribdi: «Qozoningiz tug'di». Keyingi safar qozonni qaytarmabdi: «Qozoningiz o'ldi». — «Qozon ham o'ladimi?» — «Tug'ishiga ishondingiz-ku, o'lishiga nega ishonmaysiz?»",
+  "Afandi bozorda baqiribdi: «Kim menga eshagimni topib bersa, eshakni o'ziga tekin beraman!» — «Unda nega qidirasiz?» — «Topilganini bilish ham bir xursandchilik-da!»",
+  "Afandi tunda hovlida nimadir qidirayotgan ekan. «Nima yo'qotdingiz?» — «Uzugimni uyda tushirib qo'ydim». — «Unda nega hovlida qidiryapsiz?» — «Uyda qorong'i, bu yer oydin-da».",
+];
+
+// Sudoku: son raqamidan kelib chiqib har kuni yangi, doim to'g'ri yechimli
+function sudoku(seed) {
+  let x = seed * 9301 + 49297;
+  const rnd = () => (x = (x * 9301 + 49297) % 233280) / 233280;
+  const shuf = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const digits = shuf([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  const order = () => shuf([0, 1, 2]).flatMap(b => shuf([0, 1, 2]).map(r => b * 3 + r));
+  const rows = order(), cols = order();
+  const sol = rows.map(r => cols.map(c => digits[(r * 3 + Math.floor(r / 3) + c) % 9]));
+  const holes = new Set();
+  while (holes.size < 46) { const i = Math.floor(rnd() * 81); holes.add(i); holes.add(80 - i); }
+  return `<div class="sudoku">${sol.flat().map((v, i) => holes.has(i)
+    ? `<span class="blank"><em>${v}</em></span>` : `<span>${v}</span>`).join("")}</div>`;
+}
+
+// Oy fazasi (hisoblab topiladi) va kun uzunligi
+function moonBox(d) {
+  const syn = 29.530588853, ref = Date.UTC(2000, 0, 6, 18, 14);
+  const p = (((Date.now() - ref) / 864e5) % syn + syn) % syn / syn;
+  const names = ["Yangi oy", "O'suvchi hilol", "Birinchi chorak", "O'suvchi oy", "To'lin oy", "Kamayuvchi oy", "Oxirgi chorak", "Kamayuvchi hilol"];
+  const name = names[Math.round(p * 8) % 8];
+  const lit = Math.round((1 - Math.cos(2 * Math.PI * p)) / 2 * 100);
+  const rx = Math.abs(Math.cos(2 * Math.PI * p)) * 40;
+  const wax = p < .5;
+  const outer = wax ? 1 : 0, term = wax ? (p < .25 ? 0 : 1) : (p < .75 ? 0 : 1);
+  const moon = `<svg class="moon" viewBox="0 0 100 100" aria-hidden="true">
+    <circle cx="50" cy="50" r="40" class="moon-dark"/>
+    <path class="moon-lit" d="M50 10 A40 40 0 0 ${outer} 50 90 A${rx.toFixed(2)} 40 0 0 ${term} 50 10Z"/>
+    <circle cx="50" cy="50" r="40" class="moon-rim"/></svg>`;
+  let day = "";
+  if (d?.sunrise?.[0]) {
+    const m = t => { const [a, b] = t.slice(11, 16).split(":"); return +a * 60 + +b; };
+    const len = m(d.sunset[0]) - m(d.sunrise[0]);
+    day = `<table class="tbl">
+      <tr><td>${icon("sun-horizon")} Chiqishi</td><td>${d.sunrise[0].slice(11)}</td></tr>
+      <tr><td>${icon("moon")} Botishi</td><td>${d.sunset[0].slice(11)}</td></tr>
+      <tr><td>${icon("hourglass-medium")} Kun</td><td>${Math.floor(len / 60)} soat ${len % 60} daq.</td></tr></table>`;
+  }
+  return `<div class="moon-wrap">${moon}<div><b>${name}</b><span>Yoritilgan: ${lit}%</span></div></div>${day}`;
+}
+
 function backPage(paper, briefs, n, weather, rates) {
   const side = n % 2 === 0 ? "left" : "right";
   const d = weather?.daily, w = weather?.current;
@@ -778,15 +818,34 @@ function backPage(paper, briefs, n, weather, rates) {
       <div class="box briefs">
         <div class="box-title">Bugun qisqacha</div>
         ${briefs.map(b => `<p class="brief" data-i="${reg(b)}"><b>${timeStr(b.date)}</b> ${esc(b.title)} <i>(${esc(b.source)})</i></p>`).join("")}
-        <div class="back-extras">${backExtras(n)}</div>
       </div>` : ""}
+      <div class="leisure">
+        <div class="box sudoku-box" title="Bosing — javobini ko'rish">
+          <div class="box-title">${icon("grid-nine")} Sudoku</div>
+          ${sudoku(issueNo(paper))}
+          <div class="small">Har qator, ustun va 3×3 katakda 1–9 bir martadan. <b>Bosing — javob</b></div>
+        </div>
+        <div class="box afandi">
+          <div class="box-title">${icon("smiley")} Afandi latifasi</div>
+          <p>${esc(AFANDI[issueNo(paper) % AFANDI.length])}</p>
+          <div class="afandi-hat" aria-hidden="true">${icon("person-simple")}${icon("horse")}</div>
+        </div>
+        <div class="box sky-box">
+          <div class="box-title">${icon("moon-stars")} Osmon</div>
+          ${moonBox(d)}
+        </div>
+      </div>
       <div class="back-proverb">${icon("quotes")} «${esc(PROVERBS[issueNo(paper) % PROVERBS.length])}» <small>— xalq maqoli</small></div>
       <div class="colophon">
         <div class="np-name small-name ${paper.font}">${esc(paper.name)}</div>
         <div>Muassis: Gazeta Do'koni. Gazeta ochiq yangilik lentalari asosida avtomatik teriladi.</div>
         <div>Manbalar: ${[...new Set(paper.feeds.map(k => F[k].name))].map(esc).join(", ")}. Har bir xabar asl manbaga havola qilingan.</div>
-        <div>Bosishga topshirildi: ${timeStr(Date.now())} · Adadi: cheksiz · Buyurtma № ${issueNo(paper) * 7}</div>
-        ${barcode(paper)}
+        <div>Bosishga topshirildi: ${timeStr(Date.now())} · Adadi: cheksiz · Buyurtma № ${issueNo(paper) * 7} · Keyingi son — 5 daqiqadan so'ng</div>
+        <div class="colo-foot">
+          <span class="qc-stamp" aria-hidden="true"><small>Bosishga</small>ruxsat etildi<small>Bosh muharrir ✓</small></span>
+          ${barcode(paper)}
+          <span class="colo-ink" aria-hidden="true">${icon("printer")}<small>Gazeta Do'koni<br>bosmaxonasi</small></span>
+        </div>
       </div>
     </div>`;
 }
@@ -810,7 +869,7 @@ function buildPages(paper, items, compact, weather, rates) {
   front.quick = Array.from({ length: compact ? 0 : 4 }, () => take()).filter(Boolean);   // "Qisqa qatorda"
   front.breaking = items.find(i => i !== front.lead) || null;                           // "So'nggi daqiqa"
   const briefs = [];
-  const backBriefCount = compact ? 5 : 8;
+  const backBriefCount = compact ? 4 : 6;
 
   // ichki sahifalar
   const perPage = compact ? 4 : 9;
@@ -1179,6 +1238,8 @@ async function renderPaper(paper, startPage = 0) {
   document.getElementById("book").addEventListener("click", e => {
     const g = e.target.closest("[data-goto]");
     if (g) { goTo(+g.dataset.goto); return; }
+    const sb = e.target.closest(".sudoku-box");
+    if (sb) { sb.classList.toggle("solved"); return; }
     const el = e.target.closest("[data-i]");
     if (el) openLupa(ITEMS[+el.dataset.i]);
   });

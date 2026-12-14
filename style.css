@@ -1875,3 +1875,74 @@ body.night .open-sign { box-shadow: 0 0 14px rgba(255, 240, 200, .8), 0 0 2px #f
   .shop-floor { flex-wrap: wrap; margin-top: 96px; row-gap: 18px; }
   .shop-floor .floor-sign { order: 5; }
 }
+
+/* ================= Orqa sahifa: dam olish burchagi ================= */
+.leisure { display: grid; grid-template-columns: 1.05fr 1fr .85fr; gap: 1.8cqw; margin-top: 1.2cqw; flex: none; }
+.leisure .box { padding: .8cqw 1.1cqw; display: flex; flex-direction: column; }
+.leisure .box-title { font-size: 1.9cqw; }
+.leisure .box-title i { font-size: .9em; vertical-align: -.1em; }
+.leisure .small { font-size: 1.1cqw; margin-top: .5cqw; }
+/* Sudoku */
+.sudoku-box { cursor: pointer; }
+.sudoku {
+  display: grid; grid-template-columns: repeat(9, 1fr); width: 100%; aspect-ratio: 1;
+  border: 2px solid var(--ink); font: 700 1.5cqw var(--cond); background: rgba(255, 255, 255, .25);
+}
+.sudoku span { display: grid; place-items: center; border-right: 1px solid #8a8478; border-bottom: 1px solid #8a8478; }
+.sudoku span:nth-child(9n) { border-right: 0; }
+.sudoku span:nth-child(9n+3), .sudoku span:nth-child(9n+6) { border-right: 2px solid var(--ink); }
+.sudoku span:nth-child(n+19):nth-child(-n+27), .sudoku span:nth-child(n+46):nth-child(-n+54) { border-bottom: 2px solid var(--ink); }
+.sudoku span:nth-child(n+73) { border-bottom: 0; }
+.sudoku .blank em { font: italic 400 1.4cqw var(--italic); opacity: 0; transition: opacity .3s; color: #4a463f; }
+.sudoku-box.solved .blank em { opacity: 1; }
+.sudoku-box:hover .sudoku { background: rgba(255, 255, 255, .45); }
+/* Afandi */
+.afandi p { margin: 0; font: italic 1.45cqw/1.4 var(--italic); text-align: justify; hyphens: auto; }
+.afandi p::first-letter { font: 400 3.2cqw/1 var(--banner); float: left; margin: .2cqw .5cqw 0 0; }
+.afandi-hat { margin-top: auto; text-align: right; font-size: 3.4cqw; line-height: 1; opacity: .8; }
+.afandi-hat i:first-child { margin-right: -1.2cqw; position: relative; z-index: 1; font-size: .75em; vertical-align: .4em; }
+/* Osmon */
+.moon-wrap { display: flex; align-items: center; gap: 1cqw; }
+.moon { width: 7cqw; height: 7cqw; flex: none; filter: drop-shadow(0 0 .6cqw rgba(0, 0, 0, .25)); }
+.moon-dark { fill: #2b2925; }
+.moon-lit { fill: #f1ead6; }
+.moon-rim { fill: none; stroke: var(--ink); stroke-width: 2; }
+.moon-wrap b { display: block; font: 400 1.7cqw/1.1 var(--banner); }
+.moon-wrap span { font-size: 1.2cqw; color: var(--ink-soft); }
+.sky-box .tbl { font-size: 1.25cqw; }
+.sky-box .tbl i { vertical-align: -.1em; }
+/* Kolofon pastki qatori: muhr, shtrix-kod, bosmaxona */
+.colo-foot { display: flex; align-items: center; justify-content: space-between; gap: 2cqw; }
+.colo-foot .barcode { margin-top: 0; }
+.qc-stamp {
+  display: inline-flex; flex-direction: column; align-items: center; padding: .4cqw 1cqw;
+  border: .3cqw double var(--ink); border-radius: .6cqw; transform: rotate(-8deg);
+  font: 400 1.5cqw var(--banner); text-transform: uppercase; color: var(--ink); opacity: .78; letter-spacing: .04em;
+}
+.qc-stamp small { font: 600 .9cqw var(--cond); letter-spacing: .18em; }
+.colo-ink { display: inline-flex; align-items: center; gap: .6cqw; font-size: 1.1cqw; text-align: left; line-height: 1.2; }
+.colo-ink i { font-size: 2.6cqw; }
+/* Telefon */
+.compact-mode .leisure { grid-template-columns: 1.2fr 1fr; }
+.compact-mode .leisure .afandi { display: none; }
+.compact-mode .leisure .box-title { font-size: 2.8cqw; }
+.compact-mode .sudoku { font-size: 2.3cqw; }
+.compact-mode .sudoku .blank em { font-size: 2.1cqw; }
+.compact-mode .leisure .small { font-size: 1.7cqw; }
+.compact-mode .moon-wrap { flex-direction: column; text-align: center; }
+.compact-mode .moon { width: 12cqw; height: 12cqw; }
+.compact-mode .moon-wrap b { font-size: 2.6cqw; }
+.compact-mode .moon-wrap span, .compact-mode .sky-box .tbl { font-size: 1.9cqw; }
+.compact-mode .qc-stamp { font-size: 2.2cqw; }
+.compact-mode .qc-stamp small { font-size: 1.3cqw; }
+.compact-mode .colo-ink { font-size: 1.7cqw; }
+.compact-mode .colo-ink i { font-size: 3.6cqw; }
+.compact-mode .rates tr:nth-child(n+7) { display: none; }
+.compact-mode .back-grid { margin: .8cqw 0; }
+.compact-mode .sudoku { width: 34cqw; margin: 0 auto; font-size: 2cqw; }
+.compact-mode .leisure .small { display: none; }
+.compact-mode .leisure { margin-top: .8cqw; }
+.compact-mode .back-grid .box:first-child > .small:last-child { display: none; }
+.compact-mode .back-grid .box:first-child > .small { display: none; }
+.compact-mode .back-grid .tbl { margin: .3cqw 0; }
+.compact-mode .back-grid .box > .small { display: none; }
