@@ -1753,3 +1753,125 @@ body:not(.reading) .storefront { background: radial-gradient(ellipse 60% 120% at
 .nameplate { overflow: hidden; }
 .compact-mode .np-name.roman { font-size: min(7.4cqw, calc(60cqw / var(--n, 12))); }
 .compact-mode .np-name.gothic { font-size: min(11cqw, calc(92cqw / var(--n, 12))); }
+
+/* ================= Do'kon: ijodiy jonlantiruvchilar ================= */
+/* Haqiqiy ob-havo: qor yoki yomg'ir */
+.sky-fx { position: fixed; inset: 0; pointer-events: none; z-index: 30; overflow: hidden; }
+body.reading .sky-fx { display: none; }
+.sky-fx i { position: absolute; top: -20px; display: block; }
+.sky-fx.snow i {
+  width: calc(7px * var(--s)); height: calc(7px * var(--s)); border-radius: 50%;
+  background: #f4efe2; opacity: .85; filter: blur(.5px);
+  animation: snowfall linear infinite;
+}
+.sky-fx.rain i {
+  width: 1px; height: calc(26px * var(--s)); background: linear-gradient(transparent, rgba(230, 225, 210, .55));
+  animation: rainfall linear infinite;
+}
+@keyframes snowfall { to { transform: translate(60px, 105vh) rotate(240deg); } }
+@keyframes rainfall { to { transform: translate(-30px, 105vh); } }
+
+/* Tun: oy, yulduzlar, yorqinroq chiroqlar */
+.night-sky { display: none; }
+body.night:not(.reading) .night-sky {
+  display: block; position: absolute; left: 0; right: 0; top: -150px; height: 150px; pointer-events: none;
+  background:
+    radial-gradient(1.5px 1.5px at 12% 30%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 22% 70%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 36% 18%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 63% 55%, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 78% 25%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 90% 65%, #fff 50%, transparent 51%);
+  animation: twinkle 4s ease-in-out infinite alternate;
+}
+.night-sky i {
+  position: absolute; right: 6%; top: 18px; font-size: 54px; color: #efe7cf;
+  filter: drop-shadow(0 0 18px rgba(255, 244, 200, .7));
+  animation: moonbob 7s ease-in-out infinite;
+}
+@keyframes twinkle { from { opacity: .55; } to { opacity: 1; } }
+@keyframes moonbob { 50% { transform: translateY(-5px) rotate(-6deg); } }
+.kiosk-wrap { position: relative; }
+body.night:not(.reading) { background-color: #0d0c0b; }
+body.night:not(.reading)::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(ellipse 70% 55% at 50% 30%, transparent 40%, rgba(0, 0, 10, .45));
+}
+body.night .lamps span::before { opacity: 1; filter: brightness(1.35); }
+body.night .open-sign { box-shadow: 0 0 14px rgba(255, 240, 200, .8), 0 0 2px #fff inset; }
+
+/* Tasodifiy gazeta tugmasi */
+.lucky {
+  font: 700 14px var(--cond); letter-spacing: .08em; text-transform: uppercase; cursor: pointer;
+  background: var(--paper); color: var(--ink); border: 2px solid var(--ink); border-radius: 30px;
+  padding: 5px 14px; box-shadow: 3px 3px 0 rgba(0, 0, 0, .55); transition: transform .15s;
+}
+.lucky:hover { transform: translate(-1px, -1px) rotate(-2deg); box-shadow: 4px 4px 0 rgba(0, 0, 0, .55); }
+.lucky i { font-size: 18px; vertical-align: -3px; display: inline-block; }
+.lucky.roll i { animation: diceroll .7s ease-out; }
+@keyframes diceroll { to { transform: rotate(720deg) scale(1.3); } }
+
+/* Gazetachi bola */
+.newsboy {
+  position: relative; background: none; border: 0; padding: 0; cursor: pointer; color: #e9e2cf;
+  width: 74px; height: 96px; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .6));
+}
+.newsboy .boy { font-size: 86px; display: block; animation: boystep 1.2s ease-in-out infinite; transform-origin: bottom center; }
+.newsboy .boy-paper {
+  position: absolute; left: 44px; top: 30px; font-size: 30px; color: var(--paper);
+  animation: wave 1.2s ease-in-out infinite; transform-origin: bottom left;
+}
+@keyframes boystep { 50% { transform: translateY(-3px) rotate(2deg); } }
+@keyframes wave { 50% { transform: rotate(-18deg); } }
+.newsboy .bubble {
+  position: absolute; bottom: 104px; left: 50%; translate: -50% 0; width: 220px; z-index: 4;
+  background: var(--paper); color: var(--ink); border: 2px solid var(--ink); border-radius: 14px;
+  padding: 7px 10px; font: 13px/1.3 var(--serif); text-align: left; text-shadow: none;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, .5);
+}
+.newsboy .bubble::after {
+  content: ""; position: absolute; left: 36%; bottom: -11px; width: 16px; height: 16px;
+  background: var(--paper); border: solid var(--ink); border-width: 0 2px 2px 0; transform: rotate(45deg) skew(10deg, 10deg);
+}
+.newsboy .bubble b { font: 400 14px var(--banner); letter-spacing: .04em; display: block; }
+.newsboy:hover .bubble { text-decoration: underline; }
+.bubble.pop { animation: bubblepop .45s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes bubblepop { from { transform: scale(.6); opacity: 0; } }
+
+/* Kaptarlar */
+.pigeon {
+  position: absolute; bottom: 30px; background: none; border: 0; padding: 0; cursor: pointer;
+  color: #9d968a; font-size: 30px; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .6)); z-index: 2;
+}
+.pigeon i { display: block; animation: peck 2.4s ease-in-out infinite; transform-origin: 60% 90%; }
+.pigeon.p1 { left: 18%; }
+.pigeon.p2 { left: 24%; font-size: 24px; transform: scaleX(-1); }
+.pigeon.p2 i { animation-delay: -.9s; }
+.pigeon.p3 { right: 16%; font-size: 27px; }
+.pigeon.p3 i { animation-delay: -1.7s; }
+@keyframes peck { 0%, 60%, 100% { transform: none; } 70% { transform: rotate(28deg); } 80% { transform: none; } 88% { transform: rotate(24deg); } }
+.pigeon.fly { animation: flyaway 5.2s ease-in forwards; }
+.pigeon.fly i { animation: flap .18s linear infinite; }
+@keyframes flyaway {
+  0% { transform: none; }
+  35% { transform: translate(140px, -320px) rotate(-14deg); opacity: 1; }
+  40% { opacity: 0; transform: translate(170px, -380px); }
+  85% { opacity: 0; transform: none; }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes flap { 50% { transform: scaleY(.7) translateY(-2px); } }
+
+@media (max-width: 620px) {
+  .newsboy { width: 54px; height: 72px; }
+  .newsboy .boy { font-size: 64px; }
+  .newsboy .boy-paper { left: 32px; top: 22px; font-size: 22px; }
+  .newsboy .bubble { width: 170px; font-size: 11.5px; bottom: 78px; left: 0; translate: -30% 0; }
+  .night-sky i { font-size: 40px; }
+}
+@media (prefers-reduced-motion: reduce) { .sky-fx { display: none; } }
+.pigeon { bottom: 40px; z-index: 3; color: #c9c2b4; font-size: 34px; }
+.pigeon.p1 { left: 5%; } .pigeon.p2 { left: 10%; font-size: 28px; } .pigeon.p3 { right: 5%; left: auto; font-size: 30px; }
+@media (max-width: 620px) {
+  .shop-floor { flex-wrap: wrap; margin-top: 96px; row-gap: 18px; }
+  .shop-floor .floor-sign { order: 5; }
+}

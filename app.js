@@ -285,7 +285,9 @@ function renderKiosk() {
   document.body.classList.remove("reading");
   const tilts = [-2, 1.5, -1, 2, -1.5, 1, -2.2, 1.6];
   app.innerHTML = `
+    <div class="sky-fx" id="sky-fx" aria-hidden="true"></div>
     <div class="kiosk-wrap">
+      <div class="night-sky" aria-hidden="true"><i class="ph-fill ph-moon-stars"></i></div>
       <div class="fascia" aria-hidden="true">
         <span class="bolt"></span><span>Gazetalar</span><i class="ph-fill ph-star-four"></i><span>Jurnallar</span><i class="ph-fill ph-star-four"></i><span>Tezkor xabarlar</span><span class="bolt"></span>
       </div>
@@ -314,6 +316,7 @@ function renderKiosk() {
           <span>${icon("newspaper-clipping")} <b>${PAPERS.length}</b> gazeta</span>
           <span>${icon("broadcast")} <b>${Object.keys(F).length}</b> manba</span>
           <span>${icon("arrows-clockwise")} har 5 daqiqada yangilanadi</span>
+          <button class="lucky" id="lucky" type="button" title="Tasodifiy gazetani ochish"><i class="ph-fill ph-dice-five"></i> Omadingizni sinang</button>
         </div>
         <label class="search">${icon("magnifying-glass")}<input id="kiosk-search" type="search" placeholder="Gazeta yoki mavzuni qidiring…" autocomplete="off"></label>
         <nav class="chips" aria-label="Bo'limlar">
@@ -354,9 +357,15 @@ function renderKiosk() {
           <span>Yangi son har 5 daqiqada</span>
         </div>
         <div class="shop-cat"><i class="ph-fill ph-cat"></i><span class="zzz">z<small>z</small><small>z</small></span></div>
+        <button class="newsboy" id="newsboy" type="button" aria-label="Gazetachi bola: sarlavhani ochish">
+          <span class="bubble" id="newsboy-bubble"><b>Extra! Extra!</b> Bugungi yangiliklar!</span>
+          <i class="ph-fill ph-person-simple-walk boy"></i><i class="ph-fill ph-newspaper boy-paper"></i>
+        </button>
         <div class="bundle b3"><span class="twine"></span><span class="tag">Arxiv</span></div>
       </div>
-      <div class="pavement" aria-hidden="true"></div>
+      <div class="pavement">
+        ${[1, 2, 3].map(k => `<button class="pigeon p${k}" type="button" aria-label="Kaptar"><i class="ph-fill ph-bird"></i></button>`).join("")}
+      </div>
     </div>`;
 
   // Soat
@@ -371,6 +380,8 @@ function renderKiosk() {
     const el = document.getElementById("board-rate");
     if (el && r?.USD) el.innerHTML = `${icon("currency-dollar")}1 = ${money(+r.USD.Rate)} so'm`;
   });
+
+  kioskExtras();
 
   // Yangi xabarlar chiqishi bilan muqovalar yangilanadi
   clearInterval(refreshTimer);
@@ -410,6 +421,63 @@ function renderKiosk() {
   document.getElementById("kiosk-search").oninput = applyFilter;
 }
 
+// ---- Do'kon jonlantiruvchilari: tun/kun, ob-havo, gazetachi bola, kaptarlar, tasodifiy gazeta ----
+const KIOSK_TOPS = [];
+let boyTimer;
+function kioskExtras() {
+  // Tun va kun — Toshkentdagi quyosh chiqishi/botishiga qarab
+  const setNight = (rise, set) => {
+    const h = new Date(), m = h.getHours() * 60 + h.getMinutes();
+    const toM = t => { const [a, b] = t.slice(11, 16).split(":"); return +a * 60 + +b; };
+    const night = rise && set ? (m < toM(rise) || m > toM(set)) : (m < 360 || m > 1080);
+    document.body.classList.toggle("night", night);
+    const o = app.querySelector(".open-sign"); if (o) o.textContent = night ? "Tunda ham ochiq" : "Ochiq";
+  };
+  setNight();
+  loadWeather().then(w => {
+    if (!app.querySelector(".kiosk-wrap")) return;
+    setNight(w?.daily?.sunrise?.[0], w?.daily?.sunset?.[0]);
+    // Ob-havo effekti: qor yoki yomg'ir haqiqiy ob-havoga qarab
+    const c = w?.current?.weather_code;
+    const kind = [71, 73, 75, 77, 85, 86].includes(c) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "";
+    const fx = document.getElementById("sky-fx");
+    if (!fx || !kind) return;
+    fx.className = "sky-fx " + kind;
+    fx.innerHTML = Array.from({ length: kind === "snow" ? 46 : 70 }, () =>
+      `<i style="left:${(Math.random() * 100).toFixed(1)}%;animation-duration:${(kind === "snow" ? 7 + Math.random() * 7 : .7 + Math.random() * .5).toFixed(2)}s;animation-delay:-${(Math.random() * 10).toFixed(2)}s;--s:${(.5 + Math.random()).toFixed(2)}"></i>`).join("");
+  });
+
+  // Gazetachi bola sarlavhalarni baqirib turadi
+  const boy = document.getElementById("newsboy"), bub = document.getElementById("newsboy-bubble");
+  let k = 0, cur = null;
+  clearInterval(boyTimer);
+  boyTimer = setInterval(() => {
+    if (!bub.isConnected) return clearInterval(boyTimer);
+    if (!KIOSK_TOPS.length) return;
+    cur = KIOSK_TOPS[k++ % KIOSK_TOPS.length];
+    bub.classList.remove("pop"); void bub.offsetWidth; bub.classList.add("pop");
+    bub.innerHTML = `<b>Extra! ${esc(cur.name)}:</b> ${esc(trim(cur.title, 70))}`;
+  }, 5000);
+  boy.onclick = () => { if (cur) location.hash = "#/" + cur.id; };
+
+  // Kaptarlar bosilsa (yoki sichqoncha yaqinlashsa) uchib ketadi
+  app.querySelectorAll(".pigeon").forEach(p => {
+    const fly = () => {
+      if (p.classList.contains("fly")) return;
+      p.classList.add("fly");
+      setTimeout(() => p.classList.remove("fly"), 5200);
+    };
+    p.onclick = fly; p.onmouseenter = fly;
+  });
+
+  // Tasodifiy gazeta
+  document.getElementById("lucky").onclick = e => {
+    const btn = e.currentTarget; btn.classList.add("roll");
+    const p = PAPERS[Math.floor(Math.random() * PAPERS.length)];
+    setTimeout(() => { toast?.(`🎲 Sizga «${p.name}» chiqdi!`); location.hash = "#/" + p.id; }, 700);
+  };
+}
+
 async function refreshKiosk() {
   const cards = [...app.querySelectorAll(".paper-card[data-top]")];
   const headlines = [];
@@ -440,6 +508,7 @@ async function fillCard(card, headlines, isRefresh = false) {
     card.querySelector("[data-text]").textContent =
       items.filter(i => i !== top).slice(0, 4).map(i => i.title + ". " + i.text).join(" ");
     headlines.push(`<b>${esc(p.name)}:</b> ${esc(top.title)}`);
+    if (!KIOSK_TOPS.some(t => t.id === p.id)) KIOSK_TOPS.push({ id: p.id, name: p.name, title: top.title });
     const t = document.getElementById("ticker");
     if (t && (!isRefresh || headlines.length >= 3)) t.innerHTML = headlines.join(" &nbsp;★&nbsp; ") + " &nbsp;★&nbsp; ";
   } catch {
