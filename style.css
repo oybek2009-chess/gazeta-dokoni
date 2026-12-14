@@ -563,7 +563,9 @@ body.reading .shop-sign, body.reading .shop-footer { display: none; }
 }
 .book-holder {
   position: relative;
-  transition: transform 1.6s cubic-bezier(.45, .05, .25, 1);
+  /* varaqlash bilan bir xil davomiylik va yumshoq tezlanish — muqova ochilayotganda gazeta o'rtaga sirpanadi */
+  transition: transform 1.6s cubic-bezier(.4, 0, .2, 1);
+  will-change: transform;
 }
 /* Stol ustidagi soya — alohida qatlam, varaqlashni sekinlashtirmaydi */
 .book-holder::before {

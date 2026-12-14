@@ -627,10 +627,10 @@ function buildPages(paper, items, compact, weather, rates) {
 // =============================================================
 // GAZETA — kitob
 // =============================================================
-let book = null, bookPaper = null;
+let book = null, bookPaper = null, turnNext = null, turnPrev = null;
 function destroyBook() {
   clearInterval(refreshTimer);
-  if (book) { try { book.destroy(); } catch {} book = null; bookPaper = null; }
+  if (book) { try { book.destroy(); } catch {} book = null; bookPaper = null; turnNext = turnPrev = null; }
 }
 const isCompact = () => window.innerWidth < 600;                          // telefon: kattaroq harflar, kamroq maqola
 const isSingle = () => window.innerWidth / window.innerHeight < 1.15;     // tik ekran: bitta katta sahifa
@@ -720,34 +720,83 @@ async function renderPaper(paper, startPage = 0) {
   book.loadFromHTML(document.querySelectorAll("#book .page"));
   bookPaper = paper;
 
+  // StPageFlip "showCover" rejimida 1-va oxirgi sahifani qattiq (karton muqova) qilib qo'yadi.
+  // Gazeta muqovasi ham oddiy yupqa qog'oz — barcha sahifalarni yumshoq (egiluvchan) qilamiz.
+  const softenPages = () => {
+    try {
+      const pc = book.getPageCollection();
+      for (let i = 0; i < book.getPageCount(); i++) {
+        const pg = pc.getPage(i);
+        if (!pg.__soft) {
+          pg.setDensity = function () { this.createdDensity = "soft"; this.nowDrawingDensity = "soft"; };
+          pg.setDrawingDensity = function () { this.nowDrawingDensity = "soft"; };
+          pg.__soft = true;
+        }
+        pg.setDensity();
+      }
+    } catch {}
+  };
+  softenPages();
+  book.on("changeOrientation", softenPages);
+
+  const stageEl = document.getElementById("stage");
   const ind = document.getElementById("page-ind");
+  // Yopiq gazeta markazda turadi; ochilayotganda o'rtaga surilishi varaqlash BILAN BIR VAQTDA boshlanadi
+  const syncCover = i => {
+    const total = book.getPageCount();
+    stageEl.classList.toggle("closed", !single && i === 0);
+    stageEl.classList.toggle("closed-back", !single && i === total - 1);
+  };
   const updateInd = () => {
     const i = book.getCurrentPageIndex(), total = book.getPageCount();
     const orient = book.getOrientation?.();
     ind.value = orient === "landscape" && i > 0 && i < total - 1
       ? `${i + 1}-${Math.min(i + 2, total)}/${total}`
       : `${i + 1}/${total}`;
-    document.getElementById("stage").classList.toggle("closed", i === 0 && !single);
-    document.getElementById("stage").classList.toggle("closed-back", i === total - 1 && !single);
   };
+  // Varaqlash yo'nalishi: qaysi yarmidan ushlangani yoki qaysi tugma bosilgani
+  let flipDir = 1;
+  const bookEl = document.getElementById("book");
+  const grab = e => {
+    const p = e.touches ? e.touches[0] : e;
+    const r = bookEl.getBoundingClientRect();
+    flipDir = p.clientX < r.left + r.width / 2 ? -1 : 1;
+  };
+  bookEl.addEventListener("mousedown", grab, true);
+  bookEl.addEventListener("touchstart", grab, { capture: true, passive: true });
+  const predict = () => {
+    const i = book.getCurrentPageIndex(), total = book.getPageCount();
+    if (single) return Math.max(0, Math.min(total - 1, i + flipDir));
+    if (flipDir > 0) return i === 0 ? 1 : Math.min(total - 1, i + 2);
+    return i <= 2 ? 0 : i - 2;
+  };
+  syncCover(book.getCurrentPageIndex());
   updateInd();
   book.on("flip", e => {
     updateInd();
+    syncCover(e.data);
     history.replaceState(null, "", `#/${paper.id}/${e.data + 1}`);
   });
-  book.on("changeState", e => { if (e.data === "flipping" || e.data === "user_fold") rustleOnce(); });
+  book.on("changeState", e => {
+    if (e.data === "flipping" || e.data === "user_fold") { rustleOnce(); syncCover(predict()); }
+    if (e.data === "read") syncCover(book.getCurrentPageIndex()); // varaq qaytarib qo'yilsa
+  });
   const $ = id => document.getElementById(id);
-  $("prev").onclick = $("prev-bar").onclick = () => book.flipPrev("top");
-  $("next").onclick = $("next-bar").onclick = () => book.flipNext("top");
-  $("first").onclick = () => book.flip(0, "top");
-  $("last").onclick = () => book.flip(book.getPageCount() - 1, "top");
+  const goNext = () => { flipDir = 1; syncCover(predict()); book.flipNext("top"); };
+  const goPrev = () => { flipDir = -1; syncCover(predict()); book.flipPrev("top"); };
+  const goTo = n => { flipDir = n > book.getCurrentPageIndex() ? 1 : -1; syncCover(n); book.flip(n, "top"); };
+  turnNext = goNext; turnPrev = goPrev;
+  $("prev").onclick = $("prev-bar").onclick = goPrev;
+  $("next").onclick = $("next-bar").onclick = goNext;
+  $("first").onclick = () => goTo(0);
+  $("last").onclick = () => goTo(book.getPageCount() - 1);
 
   // Sahifa raqamini yozib o'tish
   ind.onfocus = () => ind.select();
   ind.onkeydown = e => { if (e.key === "Enter") ind.blur(); e.stopPropagation(); };
   ind.onchange = ind.onblur = () => {
     const n = parseInt(ind.value, 10);
-    if (n >= 1 && n <= book.getPageCount() && n - 1 !== book.getCurrentPageIndex()) book.flip(n - 1, "top");
+    if (n >= 1 && n <= book.getPageCount() && n - 1 !== book.getCurrentPageIndex()) goTo(n - 1);
     else updateInd();
   };
 
@@ -763,7 +812,7 @@ async function renderPaper(paper, startPage = 0) {
   toc.onclick = e => {
     if (e.target.closest("#toc-close")) { toc.hidden = true; return; }
     const row = e.target.closest("[data-p]");
-    if (row) { book.flip(+row.dataset.p, "top"); toc.hidden = true; }
+    if (row) { goTo(+row.dataset.p); toc.hidden = true; }
   };
 
   // Avtomatik varaqlash
@@ -774,8 +823,8 @@ async function renderPaper(paper, startPage = 0) {
     $("play-btn").innerHTML = icon("pause");
     playT = setInterval(() => {
       if (!book || bookPaper !== paper) return stopPlay();
-      if (book.getCurrentPageIndex() >= book.getPageCount() - (single ? 1 : 2)) book.flip(0, "top");
-      else book.flipNext("top");
+      if (book.getCurrentPageIndex() >= book.getPageCount() - (single ? 1 : 2)) goTo(0);
+      else goNext();
     }, 6000);
   };
 
@@ -823,7 +872,7 @@ async function renderPaper(paper, startPage = 0) {
   // Maqolani "lupa" bilan o'qish
   document.getElementById("book").addEventListener("click", e => {
     const g = e.target.closest("[data-goto]");
-    if (g) { book.flip(+g.dataset.goto, "top"); return; }
+    if (g) { goTo(+g.dataset.goto); return; }
     const el = e.target.closest("[data-i]");
     if (el) openLupa(ITEMS[+el.dataset.i]);
   });
@@ -869,8 +918,8 @@ document.addEventListener("keydown", e => {
   const l = document.getElementById("lupa");
   if (e.key === "Escape" && l && !l.hidden) { l.hidden = true; return; }
   if (!book) return;
-  if (e.key === "ArrowRight") book.flipNext("top");
-  if (e.key === "ArrowLeft") book.flipPrev("top");
+  if (e.key === "ArrowRight") turnNext?.();
+  if (e.key === "ArrowLeft") turnPrev?.();
 });
 
 // Ekran o'lchami o'zgarsa (telefon burilsa) — gazetani qayta teramiz
